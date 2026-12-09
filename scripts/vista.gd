@@ -106,6 +106,34 @@ func gettone(id: String) -> Texture2D:
 		_img[k] = load(p) if ResourceLoader.exists(p) else load("res://assets/gettoni/_vuoto.webp")
 	return _img[k]
 
+func ritratto(id: String) -> Texture2D:
+	var k := "r_" + id
+	if not _img.has(k):
+		var p := "res://assets/ritratti/%s.webp" % id
+		_img[k] = load(p) if ResourceLoader.exists(p) else gettone(id)
+	return _img[k]
+
+## ritratto incorniciato (carta verticale con bordo dorato)
+func carta_ritratto(id: String, w: float, bordo := ORO) -> PanelContainer:
+	var p := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.05, 0.03, 0.04, 1)
+	st.border_color = bordo
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(10)
+	st.shadow_color = Color(0, 0, 0, 0.6)
+	st.shadow_size = 10
+	st.content_margin_left = 3
+	st.content_margin_right = 3
+	st.content_margin_top = 3
+	st.content_margin_bottom = 3
+	p.add_theme_stylebox_override("panel", st)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := figura(ritratto(id), w - 6, (w - 6) * 4.0 / 3.0)
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	p.add_child(t)
+	return p
+
 func immagine(n: String) -> Texture2D:
 	var k := "i_" + n
 	if not _img.has(k):
@@ -334,11 +362,11 @@ func _tavolo() -> void:
 	# --- cerchio dei giocatori
 	var n: int = S["n"]
 	var destra := 560.0
+	var dim := 150.0 if n <= 8 else (132.0 if n <= 11 else (114.0 if n <= 13 else 100.0))
 	var cx := (W - destra) * 0.5
 	var cy := H * 0.53
-	var rx := (W - destra) * 0.5 - 110.0
-	var ry := H * 0.5 - 172.0
-	var dim := 118.0 if n <= 10 else (100.0 if n <= 13 else 88.0)
+	var rx := (W - destra) * 0.5 - dim * 0.85
+	var ry := H * 0.5 - 150.0 - dim * 0.35
 	for i in n:
 		var a := -PI / 2.0 + TAU * i / n
 		var pos := Vector2(cx + rx * cos(a), cy + ry * sin(a))
@@ -347,6 +375,9 @@ func _tavolo() -> void:
 	_centro(m, Vector2(cx, cy), rx, ry)
 	# --- colonna destra
 	_colonna(m, W - destra + 10, 96, destra - 40, H - 120)
+	# --- un giocatore ha appena dichiarato un personaggio: lo mostro in grande con l'abilità
+	if not main.annuncio.is_empty():
+		_annuncio(m, Vector2(cx, cy))
 
 func _barra(m: Motore) -> void:
 	var S: Dictionary = m.S
@@ -417,13 +448,16 @@ func _posto(m: Motore, i: int, pos: Vector2, dim: float, fine: bool) -> void:
 		t.modulate = Color(0.55, 0.55, 0.6)
 	c.add_child(t)
 	var dich: String = S["dich"].get(str(i), "")
-	if not fine and dich != "":
-		# il personaggio dichiarato, in piccolo sul gettone
-		var dt := figura(gettone(dich), dim * 0.78, dim * 0.78)
-		dt.position = Vector2(dim * 0.11, dim * 0.11)
-		dt.modulate = Color(1, 1, 1, 0.92 if vivo else 0.55)
-		c.add_child(dt)
-	elif not fine:
+	var mostra := m.ruolo(i) if fine else dich
+	if mostra != "":
+		# il ritratto del personaggio dichiarato (a fine partita quello vero), al posto della pietra
+		t.visible = false
+		var cr := carta_ritratto(mostra, dim * 0.92, (SANGUE if m.male(i) else Color("6fa8dc")) if fine else ORO)
+		cr.position = Vector2(dim * 0.04, -dim * 0.36)
+		if not vivo:
+			cr.modulate = Color(0.55, 0.55, 0.6)
+		c.add_child(cr)
+	else:
 		var ini := testo(str(g["n"]).substr(0, 1).to_upper(), int(dim * 0.42), Color("3a3030"), F_NOME, 0, HORIZONTAL_ALIGNMENT_CENTER)
 		ini.add_theme_constant_override("shadow_offset_x", 0)
 		ini.add_theme_constant_override("shadow_offset_y", 0)
@@ -432,7 +466,7 @@ func _posto(m: Motore, i: int, pos: Vector2, dim: float, fine: bool) -> void:
 		c.add_child(ini)
 	if not vivo:
 		var sud := figura(immagine("sudario"), dim * 0.34, dim * 0.95)
-		sud.position = Vector2(dim * 0.33, -dim * 0.18)
+		sud.position = Vector2(dim * 0.33, -dim * 0.42 if mostra != "" else -dim * 0.18)
 		c.add_child(sud)
 		if bool(g["fantasma"]) and not fine:
 			var fv := figura(immagine("voto_fantasma"), dim * 0.34, dim * 0.34)
@@ -466,19 +500,21 @@ func _posto(m: Motore, i: int, pos: Vector2, dim: float, fine: bool) -> void:
 	var nome_txt := str(g["n"])
 	if fine:
 		nome_txt += " - " + Dati.nome(m.ruolo(i))
-	var ln := testo(nome_txt, 26 if not fine else 22, PERGAMENA if vivo else TENUE, F_NOME, 0, HORIZONTAL_ALIGNMENT_CENTER)
+	elif dich != "":
+		nome_txt += " (" + Dati.nome(dich) + ")"
+	var ln := testo(nome_txt, 24 if (not fine and dich == "") else 20, PERGAMENA if vivo else TENUE, F_NOME, 0, HORIZONTAL_ALIGNMENT_CENTER)
 	if fine:
 		ln.add_theme_color_override("font_color", SANGUE.lightened(0.25) if m.male(i) else Color("9fd0ff"))
 	pn.add_child(ln)
 	c.add_child(pn)
-	var largo := maxf(dim * 1.5, 160.0 if not fine else 250.0)
+	var largo := maxf(dim * 1.5, 160.0 if (not fine and dich == "") else 250.0)
 	pn.custom_minimum_size = Vector2(largo, 0)
 	pn.position = Vector2(dim * 0.5 - largo * 0.5, dim + 2)
 
 func _centro(m: Motore, centro: Vector2, rx: float, ry: float) -> void:
 	var S: Dictionary = m.S
 	var nar: Dictionary = main.narrazione
-	var w := minf(rx * 1.25, 760.0)
+	var w := minf(rx * 1.1, 660.0)
 	var p := pannello(Color(0.06, 0.035, 0.05, 0.8), ORO_SCURO, 2)
 	var c := scatola(true, 10)
 	var tit := str(nar.get("titolo", ""))
@@ -508,7 +544,7 @@ func _centro(m: Motore, centro: Vector2, rx: float, ry: float) -> void:
 	p.custom_minimum_size = Vector2(w, 0)
 	metti(p, Vector2(centro.x - w * 0.5, centro.y - 150), Vector2(w, 0))
 	# riposiziona dopo il calcolo dell'altezza
-	p.resized.connect(func(): p.position.y = centro.y - p.size.y * 0.5)
+	p.resized.connect(func(): p.position.y = centro.y + 50.0 - p.size.y * 0.5)
 
 func _colonna(m: Motore, x: float, y: float, w: float, h: float) -> void:
 	var S: Dictionary = m.S
@@ -788,3 +824,21 @@ func _aiuto_notte(area: Rect2) -> void:
 		p.add_child(v)
 		metti(p, Vector2(x, area.position.y + 70), Vector2(w + 40, 0))
 		x += w + 60
+
+
+func _annuncio(m: Motore, centro: Vector2) -> void:
+	var a: Dictionary = main.annuncio
+	var id := str(a["r"])
+	var p := pannello(Color(0.07, 0.04, 0.05, 0.96), ORO, 3)
+	var r := scatola(false, 24)
+	r.add_child(carta_ritratto(id, 300))
+	var v := scatola(true, 10)
+	var w := 520.0
+	v.add_child(testo(str(a["testo"]), 30, TENUE, F_TITOLO, w))
+	v.add_child(testo(Dati.nome(id), 56, ORO, F_TITOLO, w))
+	v.add_child(testo("%s - %s" % [Dati.NOMI_TIPO[Dati.tipo(id)], "Buono" if Dati.buono(id) else "Malvagio"], 26, TENUE, F_TITOLO, w))
+	v.add_child(testo("«" + str(Dati.p(id).get("abilita", "")) + "»", 30, PERGAMENA, F_TESTO, w))
+	v.add_child(testo(str(aiuto_dati()["descr"].get(id, "")), 25, Color("e6d3a8"), F_TESTO, w))
+	r.add_child(v)
+	p.add_child(r)
+	metti(p, Vector2(centro.x - 450, centro.y - 260), Vector2(900, 0))

@@ -1634,17 +1634,32 @@ func _votazione(a: int, b: int) -> void:
 	S["voto"]["voti"] = esiti
 	S["voto"]["aperto"] = false
 	S["voto"]["conta"] = conta
-	var serve := voti_necessari()
+	var serve := int(S["voto"]["serve"])
 	var bl: Dictionary = S["blocco"]
+	var prima := int(bl["v"])
+	var chi_prima := int(bl["p"])
+	var si_nomi := []
+	for k in esiti:
+		if esiti[k]:
+			si_nomi.append(nome(int(k)))
 	var esito := ""
-	if conta >= serve and conta > int(bl["v"]):
+	if conta < serve:
+		esito = "%s riceve %d voti, ma ne servivano almeno %d (la metà dei vivi): non va sul patibolo." % [nome(b), conta, serve]
+	elif conta > prima:
 		S["blocco"] = {"p": b, "v": conta}
-		esito = "%s riceve %d voti: va sul patibolo." % [nome(b), conta]
-	elif conta >= serve and conta == int(bl["v"]):
+		if chi_prima >= 0:
+			esito = "%s riceve %d voti, più dei %d di %s: ora è %s ad andare sul patibolo." % [nome(b), conta, prima, nome(chi_prima), nome(b)]
+		else:
+			esito = "%s riceve %d voti (ne servivano %d): va sul patibolo. Al tramonto sarà giustiziato, se nessuno prende più voti." % [nome(b), conta, serve]
+	elif conta == prima:
 		S["blocco"] = {"p": -1, "v": conta}
-		esito = "%d voti: pareggio, il patibolo resta vuoto." % conta
+		if chi_prima >= 0:
+			esito = "%s riceve %d voti, tanti quanti %s: pareggio, il patibolo resta vuoto." % [nome(b), conta, nome(chi_prima)]
+		else:
+			esito = "%s riceve %d voti: pareggio con l'accusa precedente, il patibolo resta vuoto." % [nome(b), conta]
 	else:
-		esito = "%d voti su %d necessari: non basta." % [conta, serve]
+		esito = "%s riceve %d voti: bastano, ma %s ne ha già %d. Sul patibolo resta %s." % [nome(b), conta, nome(chi_prima) if chi_prima >= 0 else "un'accusa precedente", prima, nome(chi_prima) if chi_prima >= 0 else "nessuno"]
+	_diario("Hanno votato SÌ per %s: %s." % [nome(b), ", ".join(si_nomi) if si_nomi.size() > 0 else "nessuno"])
 	evento.emit({"t": "esito_voto", "b": b, "conta": conta, "voti": esiti})
 	await narra(esito, "voto", "Esito del voto", 4.0)
 	S["fase"] = "accuse"
@@ -1833,7 +1848,7 @@ func pubblico() -> Dictionary:
 		var g := G(i)
 		gl.append({"n": g["n"], "s": g["slot"], "b": g["bot"], "v": vivo_pubblico(i), "f": bool(g["fantasma"]),
 			"d": S["dich"].get(str(i), ""), "a": domande.has(i) and S["fase"] != "notte"})
-	var d := {"fase": S["fase"], "giorno": S["giorno"], "ed": S["ed"], "g": gl, "log": S["log"].slice(-6),
+	var d := {"fase": S["fase"], "giorno": S["giorno"], "ed": S["ed"], "g": gl, "log": S["log"].slice(-40),
 		"nominati": S["nominati"], "hanno": S["hanno_nominato"], "blocco": S["blocco"], "voto": S["voto"], "serve": voti_necessari(),
 		"copione": Dati.copione(S["ed"])}
 	if S["fase"] == "fine":

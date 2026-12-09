@@ -39,6 +39,8 @@ const FRASI = { demone: 'è il Demone', scagnozzo: 'è uno Scagnozzo', male: 'è
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function gett(id) { return `img/gettoni/${id || '_vuoto'}.webp`; }
+function ritr(id) { return id ? `img/ritratti/${id}.webp` : 'img/gettoni/_vuoto.webp'; }
+function descr(id) { return AI?.descr?.[id] || ''; }
 function nomeP(id) { return P[id]?.nome || id; }
 function chiave() { return uid + ':' + codice; }
 function testata() {
@@ -174,9 +176,10 @@ function ioHtml() {
   if (!mio) return '<div class="box centro">Partita in corso: segui dalla TV, entrerai nella prossima.</div>';
   const all = mio.all === 'male' ? '<span class="male">Malvagio</span>' : '<span class="bene">Buono</span>';
   const extra = mio.extra ? `<p class="abil tenue">Abilità presa dal Filosofo: ${esc(nomeP(mio.extra))}</p>` : '';
-  let h = `<div class="io ${nascosto ? 'velato' : ''}" id="tocca-io"><img class="gett" src="${gett(nascosto ? '_vuoto' : mio.r)}" alt="">`;
-  if (nascosto) h += '<p class="tenue centro">Tocca la pietra per vedere il tuo personaggio (copri lo schermo).</p>';
-  else h += `<div class="nome">${esc(mio.nome)}</div><div class="all">${esc(TIPI[mio.tipo] || '')} · ${all}</div><p class="abil">${esc(mio.abil)}</p>${extra}`;
+  let h = `<div class="io ${nascosto ? 'velato' : ''}" id="tocca-io">`;
+  if (nascosto) h += `<img class="gett" src="${gett('_vuoto')}" alt=""><p class="tenue centro">Tocca la pietra per vedere il tuo personaggio (copri lo schermo).</p>`;
+  else h += `<div class="carta"><img class="ritr" src="${ritr(mio.r)}" alt=""><div class="dx"><div class="nome">${esc(mio.nome)}</div><div class="all">${esc(TIPI[mio.tipo] || '')} · ${all}</div>
+    <p class="abil">«${esc(mio.abil)}»</p></div></div><p class="spiega">${esc(descr(mio.r))}</p>${extra}`;
   h += '</div>';
   h += noteHtml();
   return h;
@@ -197,7 +200,7 @@ function noteHtml() {
 }
 
 function piazzaHtml() {
-  return `<div class="piazza">${S.g.map((p, i) => {
+  return `${notiziaHtml()}<div class="piazza">${S.g.map((p, i) => {
     const c = ['g'];
     if (!p.v) c.push('morto');
     if (i === io) c.push('me');
@@ -206,8 +209,25 @@ function piazzaHtml() {
     if (p.d) stato.push(nomeP(p.d));
     if (!p.v) stato.push(p.f ? 'morto, 1 voto' : 'morto');
     if ((S.nominati || []).includes(i)) stato.push('accusato');
-    return `<div class="${c.join(' ')}"><img src="${gett(p.d || '_vuoto')}" alt=""><div class="n">${esc(p.n)}<small>${esc(stato.join(' · '))}</small></div></div>`;
+    return `<div class="${c.join(' ')}"><img src="${p.d ? ritr(p.d) : gett('_vuoto')}" alt=""><div class="n">${esc(p.n)}<small>${esc(stato.join(' · '))}</small></div></div>`;
   }).join('')}</div>`;
+}
+
+// l'ultima cosa annunciata dal Narratore sulla TV
+function notiziaHtml() {
+  const n = S.narra || {};
+  if (!n.testo) return '';
+  return `<div class="box notizia"><b>${esc(n.titolo || 'Il Narratore')}</b> ${esc(n.testo)}</div>`;
+}
+let pagCron = 0;
+function cronacaHtml() {
+  const l = (S.log || []).slice().reverse();
+  const per = 7;
+  const pagine = Math.max(1, Math.ceil(l.length / per));
+  pagCron = Math.min(pagCron, pagine - 1);
+  let h = `${notiziaHtml()}<div class="box note cronaca"><h3>Cronaca pubblica: ciò che è successo in piazza</h3>${l.slice(pagCron * per, pagCron * per + per).map((x) => `<div class="n">${esc(x)}</div>`).join('') || '<p class="tenue">Ancora nulla.</p>'}`;
+  if (pagine > 1) h += `<div class="pagine"><button class="piccolo" id="cp" ${pagCron <= 0 ? 'disabled' : ''}>PIÙ RECENTI</button><span class="tenue">${pagCron + 1} / ${pagine}</span><button class="piccolo" id="cn" ${pagCron >= pagine - 1 ? 'disabled' : ''}>PRECEDENTI</button></div>`;
+  return h + '</div>';
 }
 
 // ------------------------------------------------------------------ domande del Narratore
@@ -227,10 +247,12 @@ function domandaHtml(d) {
   if (d.tipo === 'personaggio') classe = 'pers';
   else if (d.tipo === 'sino') classe = 'sino';
   else if (d.opz.length <= 4) classe = 'nomi due';
-  let h = `<div class="box domanda"><h2>${esc(d.titolo)}</h2><p class="t">${esc(d.testo)}</p><div class="scelte ${classe}">`;
+  let h = `<div class="box domanda"><h2>${esc(d.titolo)}</h2><p class="t">${esc(d.testo)}</p>`;
+  if (d.tipo === 'personaggio' && scelte.length === 1) h += anteprima(scelte[0]);
+  h += `<div class="scelte ${classe}">`;
   for (const o of d.opz) {
     const sc = scelte.includes(String(o.k)) ? ' scelta' : '';
-    if (d.tipo === 'personaggio') h += `<button class="opz${sc}" data-s="${esc(o.k)}"><img src="${gett(o.k)}" alt="">${esc(nomeP(o.k))}</button>`;
+    if (d.tipo === 'personaggio') h += `<button class="opz${sc}" data-s="${esc(o.k)}"><img src="${ritr(o.k)}" alt="">${esc(nomeP(o.k))}</button>`;
     else {
       const morto = d.tipo === 'giocatori' && S.g[Number(o.k)] && !S.g[Number(o.k)].v;
       h += `<button class="opz${sc}${morto ? ' morto' : ''}" data-s="${esc(o.k)}">${esc(o.t)}</button>`;
@@ -244,10 +266,15 @@ function domandaHtml(d) {
   return h;
 }
 
+function anteprima(id) {
+  if (!P[id]) return '';
+  return `<div class="anteprima"><img src="${ritr(id)}" alt=""><div><b>${esc(nomeP(id))}</b> <span class="tenue">${esc(TIPI[P[id].tipo])}</span><br>${esc(P[id].abilita)}</div></div>`;
+}
+
 function ioHtmlGrande() {
   if (!mio) return '';
   const all = mio.all === 'male' ? '<span class="male">Malvagio</span>' : '<span class="bene">Buono</span>';
-  return `<img class="gett" src="${gett(mio.r)}" alt=""><div class="nome">${esc(mio.nome)}</div><div class="all">${esc(TIPI[mio.tipo] || '')} · ${all}</div><p class="abil">${esc(mio.abil)}</p>${consigli()}`;
+  return `<img class="ritr-grande" src="${ritr(mio.r)}" alt=""><div class="nome">${esc(mio.nome)}</div><div class="all">${esc(TIPI[mio.tipo] || '')} · ${all}</div><p class="abil">«${esc(mio.abil)}»</p><p class="spiega">${esc(descr(mio.r))}</p>${consigli()}`;
 }
 
 // due righe per orientarsi, secondo il tipo di personaggio
@@ -300,8 +327,10 @@ function scegliGiocatoreHtml(titolo, testo, filtro) {
     ? `<button class="opz${p.v ? '' : ' morto'}" data-ag="${i}">${esc(p.n)}</button>` : '').join('')}</div><button class="grande chiaro" id="annulla">ANNULLA</button></div>`;
 }
 function scegliPersonaggioHtml(titolo, testo, ids) {
-  return `<div class="box domanda"><h2>${esc(titolo)}</h2><p class="t">${esc(testo)}</p><div class="scelte pers">${ids.map((id) =>
-    `<button class="opz" data-ap="${id}"><img src="${gett(id)}" alt="">${esc(nomeP(id))}</button>`).join('')}</div><button class="grande chiaro" id="annulla">ANNULLA</button></div>`;
+  const sel = azione?.anteprima || '';
+  return `<div class="box domanda"><h2>${esc(titolo)}</h2><p class="t">${esc(sel ? 'Tocca di nuovo il ritratto (o CONFERMA) per scegliere.' : testo)}</p>${sel ? anteprima(sel) : ''}<div class="scelte pers">${ids.map((id) =>
+    `<button class="opz${id === sel ? ' scelta' : ''}" data-ap="${id}"><img src="${ritr(id)}" alt="">${esc(nomeP(id))}</button>`).join('')}</div>
+    <div class="riga">${sel ? `<button class="grande" id="confpers">CONFERMA</button>` : ''}<button class="grande chiaro" id="annulla">ANNULLA</button></div></div>`;
 }
 function scegliFraseHtml(titolo) {
   return `<div class="box domanda"><h2>${esc(titolo)}</h2><p class="t">Che cosa vuoi affermare?</p><div class="scelte nomi due">${Object.keys(FRASI).map((k) =>
@@ -340,6 +369,8 @@ function sceltaAzioneGiocatore(i) {
 }
 function sceltaAzionePersonaggio(id) {
   const a = azione;
+  if (a.anteprima !== id) { a.anteprima = id; disegna(); return; }
+  a.anteprima = '';
   if (a.tipo === 'dichiara') return inviaAzione({ a: 'dichiara', v: [id] });
   if (a.tipo === 'pettegolo' || a.tipo === 'artista') return inviaAzione({ a: a.tipo, v: ['in_gioco', id] });
   if (a.tipo === 'giocoliere') {
@@ -362,7 +393,7 @@ function fineHtml() {
     <div class="box fine"><div class="ruoli">${S.g.map((p, i) => {
     const r = S.ruoli?.[i];
     if (!r) return '';
-    return `<div><b>${esc(p.n)}</b> <span class="${r.m ? 'male' : 'bene'}">${esc(nomeP(r.r))}</span></div>`;
+    return `<div class="fr"><img src="${ritr(r.r)}" alt=""><span><b>${esc(p.n)}</b><br><span class="${r.m ? 'male' : 'bene'}">${esc(nomeP(r.r))}</span></span></div>`;
   }).join('')}</div></div>`;
   if (S.capo === slot) h += '<button class="grande" id="ancora">NUOVA PARTITA</button>';
   return h;
@@ -386,13 +417,15 @@ function partita() {
   else if (inviata >= 0 && mio?.d && mio.d.id === inviata) corpo = `<div class="box centro"><h2>Scelta inviata</h2><p class="tenue">Il Narratore prende nota.</p></div>${scheda === 'io' ? ioHtml() : ''}`;
   else if (notte && scheda !== 'io') corpo = notteHtml();
   else if (scheda === 'aiuto') corpo = aiutoHtml();
+  else if (scheda === 'cronaca') corpo = cronacaHtml();
   else if (scheda === 'piazza') corpo = piazzaHtml();
   else if (scheda === 'azioni') corpo = azioniHtml();
   else corpo = ioHtml();
   let h = `${testata()}${S.fase !== 'fine' ? faseHtml() : ''}<div class="principale">${corpo}</div>`;
   if (S.fase !== 'fine' && !(d && d.tipo === 'visto')) {
     h += `<div class="piede"><button data-tab="io" class="${scheda === 'io' ? 'su' : ''}">IO${nuove > 0 ? `<span class="badge">${nuove}</span>` : ''}</button>
-      <button data-tab="piazza" class="${scheda === 'piazza' ? 'su' : ''}">${notte ? 'SOSPETTI' : 'PIAZZA'}</button>
+      <button data-tab="piazza" class="${scheda === 'piazza' ? 'su' : ''}">${notte ? 'APPUNTI' : 'PIAZZA'}</button>
+      <button data-tab="cronaca" class="${scheda === 'cronaca' ? 'su' : ''}">DIARIO</button>
       <button data-tab="azioni" class="${scheda === 'azioni' ? 'su' : ''}" ${notte ? 'disabled' : ''}>AZIONI</button>
       <button data-tab="aiuto" class="${scheda === 'aiuto' ? 'su' : ''}">AIUTO</button></div>`;
   }
@@ -421,6 +454,8 @@ function collega(d) {
   if (ti) ti.onclick = () => { nascosto = !nascosto; noteViste = (mio?.note || []).length; sessionStorage.setItem('bc_note', noteViste); partita(); };
   const np = app.querySelector('#np'); if (np) np.onclick = (e) => { e.stopPropagation(); pagNote--; partita(); };
   const nn = app.querySelector('#nn'); if (nn) nn.onclick = (e) => { e.stopPropagation(); pagNote++; partita(); };
+  const cp = app.querySelector('#cp'); if (cp) cp.onclick = () => { pagCron--; partita(); };
+  const cn = app.querySelector('#cn'); if (cn) cn.onclick = () => { pagCron++; partita(); };
   app.querySelectorAll('[data-sosp]').forEach((b) => {
     b.onclick = () => { const k = b.dataset.sosp; sospetti[k] = ((sospetti[k] || 0) + 1) % 3; localStorage.setItem('bc_sosp_' + codice, JSON.stringify(sospetti)); suona('tocca'); partita(); };
   });
@@ -439,6 +474,7 @@ function collega(d) {
   app.querySelectorAll('[data-af]').forEach((b) => { b.onclick = () => { azione.frase = b.dataset.af; azione.passo = 1; partita(); }; });
   const an = app.querySelector('#annulla'); if (an) an.onclick = () => { azione = null; partita(); };
   const fa = app.querySelector('#fatto'); if (fa) fa.onclick = () => finisciGiocoliere();
+  const cfp = app.querySelector('#confpers'); if (cfp) cfp.onclick = () => sceltaAzionePersonaggio(azione.anteprima);
   const anc = app.querySelector('#ancora'); if (anc) anc.onclick = () => atto('ancora', '');
   collegaAiuto(app);
 }
@@ -474,11 +510,11 @@ function aiutoHtml() {
       const ids = Object.values(P).filter((p) => p.ed === ed).map((p) => p.id);
       if (aiuto.sel && P[aiuto.sel]) {
         const p = P[aiuto.sel];
-        corpo = `<div class="box pagina pers"><img class="gett" src="${gett(p.id)}" alt=""><h2>${esc(p.nome)} <span class="tenue">(${esc(p.en)})</span></h2>
+        corpo = `<div class="box pagina pers"><img class="ritr-grande" src="${ritr(p.id)}" alt=""><h2>${esc(p.nome)} <span class="tenue">(${esc(p.en)})</span></h2>
           <p class="tenue">${esc(TIPI[p.tipo])} · ${['cittadino', 'forestiero'].includes(p.tipo) ? 'Buono' : 'Malvagio'}</p>
           <p><i>«${esc(p.abilita)}»</i></p><p>${esc(AI.descr[p.id] || '')}</p><button class="grande chiaro" id="indietro">TUTTI I PERSONAGGI</button></div>`;
       } else {
-        corpo = `<div class="scelte pers">${ids.map((id) => `<button class="opz" data-info="${id}"><img src="${gett(id)}" alt="">${esc(nomeP(id))}</button>`).join('')}</div>`;
+        corpo = `<div class="scelte pers">${ids.map((id) => `<button class="opz" data-info="${id}"><img src="${ritr(id)}" alt="">${esc(nomeP(id))}</button>`).join('')}</div>`;
       }
       break;
     }

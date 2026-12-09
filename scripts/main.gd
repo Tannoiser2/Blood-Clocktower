@@ -28,6 +28,8 @@ var _bot_coda := []       # [tempo, p, d]
 var ultimo_evento := {}
 var checkpoint := {}
 var aiuto := {}           # finestra di aiuto aperta sulla TV: {sez, pag, ed, sel}
+var annuncio := {}        # dichiarazione appena fatta, mostrata in grande per qualche secondo
+var _annuncio_t := 0.0
 
 func apri_aiuto(sez: String, pag: int) -> void:
 	var ed: String = aiuto.get("ed", opz["ed"] if motore == null else motore.S["ed"])
@@ -199,7 +201,9 @@ func _evento_motore(e: Dictionary) -> void:
 		"esito_voto":
 			rete.suono("si" if int(e["conta"]) >= motore.voti_necessari() else "no")
 		"dichiara":
-			pass
+			annuncio = {"r": str(e["r"]), "testo": "%s dichiara di essere:" % motore.nome(int(e["p"]))}
+			_annuncio_t = 7.0 if not veloce else 3.0
+			_parla("%s dichiara di essere %s." % [motore.nome(int(e["p"])), Dati.nome(str(e["r"]))])
 		"salva":
 			checkpoint = {"S": motore.S.duplicate(true), "prossimo": str(e["prossimo"]), "opz": opz.duplicate()}
 			rete.salva_remoto(JSON.stringify({"codice": rete.codice, "S": checkpoint["S"], "prossimo": checkpoint["prossimo"], "opz": checkpoint["opz"]}))
@@ -241,6 +245,11 @@ func _process(dt: float) -> void:
 			if _attese[id] > limite and not motore.G(p)["bot"]:
 				motore.forza(p)
 		_giorno(dt)
+	if _annuncio_t > 0.0:
+		_annuncio_t -= dt
+		if _annuncio_t <= 0.0:
+			annuncio = {}
+			vista.ridisegna()
 	if sporco:
 		sporco = false
 		_cambiato()

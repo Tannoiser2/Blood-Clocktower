@@ -118,6 +118,7 @@ while (Date.now() - t0 < DURATA && !fine) {
           const ids = await p.evaluate(() => [...document.querySelectorAll('[data-ap]')].map((b) => b.dataset.ap));
           await p.click(`[data-ap="${ids[Math.floor(Math.random() * ids.length)]}"]`, { timeout: 2000 });
           dichiarato[i] = 1;
+          if (!visti.annuncio) { visti.annuncio = 1; await tv.waitForTimeout(1200); await foto_tv('annuncio'); }
         } else if (/Accuse/.test(fase) && Math.random() < 0.15) {
           await p.click('[data-tab="azioni"]', { timeout: 2000 });
           await p.click('[data-az="nomina"]:not([disabled])', { timeout: 1500 });

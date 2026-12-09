@@ -138,3 +138,26 @@ input { font-family: 'FellSC', serif; font-size: 26px; width: 100%; padding: 10p
 .pagina.pers img.gett { width: min(46vw, 26vh); aspect-ratio: 1; }
 .notte-ord p { font-size: 14px; line-height: 1.3; }
 .guida { font-size: 14.5px; color: var(--tenue); text-align: center; line-height: 1.15; margin-top: -2px; }
+
+/* ritratti illustrati */
+.io .carta { display: flex; gap: 10px; align-items: flex-start; width: 100%; }
+.io .carta img.ritr { width: 42%; aspect-ratio: 3 / 4; object-fit: cover; border: 2px solid var(--oro); border-radius: 10px; box-shadow: 0 6px 16px #000; }
+.io .carta .dx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.io .carta .abil { text-align: left; font-size: 17px; }
+.io .spiega { font-size: 15.5px; line-height: 1.22; color: #e6d3a8; text-align: left; width: 100%; }
+img.ritr-grande { width: min(52vw, 30vh); aspect-ratio: 3 / 4; object-fit: cover; border: 2px solid var(--oro); border-radius: 10px; box-shadow: 0 6px 16px #000; }
+.box.io { align-items: center; }
+.box.io .spiega { font-size: 15px; text-align: center; color: #e6d3a8; }
+.scelte.pers { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); flex: 1 1 0; min-height: 0; }
+.scelte.pers .opz { min-height: 0; overflow: hidden; }
+.scelte.pers .opz img { width: 100%; flex: 1 1 auto; min-height: 0; aspect-ratio: auto; object-fit: cover; object-position: 50% 20%; border-radius: 6px; }
+.anteprima { display: flex; gap: 8px; align-items: center; background: rgba(0, 0, 0, .45); border: 1px solid var(--oro2); border-radius: 8px; padding: 5px; font-size: 14.5px; line-height: 1.2; }
+.anteprima img { width: 72px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--oro); flex: 0 0 72px; }
+.piazza .g img { object-fit: cover; object-position: 50% 20%; border-radius: 6px; }
+.notizia { font-size: 15.5px; line-height: 1.2; border-color: var(--sangue); }
+.notizia b { font-family: 'FellSC'; color: var(--oro); font-weight: normal; }
+.cronaca .n { font-size: 15px; }
+.fine .ruoli .fr { display: flex; gap: 6px; align-items: center; white-space: normal; }
+.fine .ruoli .fr img { width: 34px; height: 45px; object-fit: cover; border-radius: 4px; flex: 0 0 34px; }
+.piede button { font-size: 13px; padding: 10px 1px; letter-spacing: 0; }
+.riga .grande { flex: 1; }

@@ -5,13 +5,14 @@ set -e
 cd "$(dirname "$0")/.."
 GODOT=${1:-godot}
 rm -rf build/web
-mkdir -p build/web/img/gettoni build/web/img/scene build/web/data
+mkdir -p build/web/img/gettoni build/web/img/scene build/web/img/ritratti build/web/data
 $GODOT --headless --path . --import >/dev/null 2>&1 || true
 $GODOT --headless --path . --export-release "Web" build/web/index.html
 test -f build/web/index.pck
 cp -r web/telefono.html web/js web/css web/font build/web/
 cp assets/gettoni/*.webp build/web/img/gettoni/
 cp assets/scene/*.webp build/web/img/scene/
+cp assets/ritratti/*.webp build/web/img/ritratti/
 cp assets/img/*.webp build/web/img/
 cp data/personaggi.json data/aiuto.json build/web/data/
 V=$(date -u +%Y%m%d%H%M)

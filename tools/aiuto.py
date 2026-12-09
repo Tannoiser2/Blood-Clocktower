@@ -22,10 +22,10 @@ TUTORIAL = [
   "Al mattino il Narratore annuncia chi è morto nella notte (o che non è morto nessuno). I morti restano in gioco: parlano, discutono e hanno ancora un solo voto per tutta la partita, segnato dal gettone bianco accanto al loro sudario sulla TV."),
  ("giorno", "Il giorno: discussione",
   "Di giorno si parla a voce, in piazza o in disparte. Sulla TV scorre il tempo della discussione. Dal telefono, nella scheda AZIONI, puoi: dichiarare un personaggio (compare sul tuo gettone in TV, e puoi mentire), "
-  "usare le abilità pubbliche (Giustiziere, Pettegolo, Giocoliere: chiunque può bluffare di averle) e, se ce l'hai, l'abilità privata (Artista, Savant). Nella scheda PIAZZA vedi chi è vivo, chi è morto e cosa ha dichiarato ciascuno."),
+  "usare le abilità pubbliche (Giustiziere, Pettegolo, Giocoliere: chiunque può bluffare di averle) e, se ce l'hai, l'abilità privata (Artista, Savant). Nella scheda PIAZZA vedi chi è vivo, chi è morto e il ritratto del personaggio che ciascuno ha dichiarato; nella scheda DIARIO trovi tutto quello che è successo in piazza (morti, accuse, chi ha votato SÌ, dichiarazioni)."),
  ("voto", "Accuse e votazioni",
   "Finita la discussione si aprono le accuse (il capotavola può aprirle prima, o chiudere il giorno). Ogni giocatore vivo può accusare una volta al giorno, e ognuno può essere accusato una volta al giorno: AZIONI, ACCUSA, scegli il nome. "
-  "Subito tutti votano dal telefono, SÌ o NO. Se i SÌ arrivano almeno a metà dei vivi e superano l'accusato precedente, l'accusato va sul patibolo (anello rosso sulla TV). A parità, il patibolo resta vuoto."),
+  "Subito tutti votano dal telefono, SÌ o NO. Servono almeno metà dei voti dei vivi, ma non basta: per andare sul patibolo bisogna anche prendere PIÙ voti di chi ci sta già. Se un altro ne ha di più, resta lui; a parità il patibolo si svuota. Il Narratore lo spiega a ogni votazione."),
  ("esecuzione", "Il crepuscolo e l'esecuzione",
   "Al tramonto chi è sul patibolo viene giustiziato. Si può anche non giustiziare nessuno. Poi torna la notte. "
   "Ogni morte avvicina la fine: con due soli giocatori vivi il Male vince. Usate le informazioni, scoprite chi mente e giustiziate il Demone."),
