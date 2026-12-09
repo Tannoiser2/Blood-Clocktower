@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120a0e">
+<title>Blood on the Clocktower - il tavolo</title>
+<link rel="icon" href="img/gettoni/imp.webp">
+<style>
+@font-face { font-family: 'FellSC'; src: url('font/IMFeENsc28P.ttf'); }
+@font-face { font-family: 'Fell'; src: url('font/IMFeENrm28P.ttf'); }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #efe2c4; background: #120a0e; overflow: hidden; touch-action: none; font-family: 'Fell', serif; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas:focus { outline: none; }
+#avvio { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: linear-gradient(rgba(10, 4, 8, .35), rgba(10, 4, 8, .85)), url('img/scene/copertina.webp') center / cover; z-index: 10; text-align: center; padding: 20px; }
+#avvio h1 { font-family: 'FellSC', serif; font-size: min(86px, 8vw); margin: 0; color: #d9ad55; text-shadow: 0 4px 18px #000; }
+#avvio p { font-size: 26px; margin: 0; max-width: 900px; text-shadow: 0 2px 6px #000; }
+#avvio button { font-family: 'FellSC', serif; font-size: 40px; color: #efe2c4; background: #521009; border: 3px solid #d9ad55;
+  border-radius: 10px; padding: 12px 46px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+#avvio button:active { transform: scale(.97); }
+#avvio .piccolo { font-size: 22px; color: #c9b48a; }
+#avvio a { color: #d9ad55; }
+#stato { font-size: 24px; min-height: 30px; }
+#stato progress { width: 360px; height: 18px; accent-color: #b3261e; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Il tuo browser non supporta i canvas.</canvas>
+<div id="avvio">
+  <h1>Blood on the Clocktower</h1>
+  <p>Questo è il <b>tavolo</b>: aprilo sulla TV (o sull'iPad collegato alla TV), con l'audio acceso per la voce del Narratore. Ogni giocatore userà il proprio telefono.</p>
+  <button id="apri">APRI IL TAVOLO</button>
+  <p class="piccolo">Sei un giocatore? <a href="telefono.html">Entra dal telefono</a> con il codice che compare sulla TV.</p>
+  <div id="stato"></div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<div id="versione" style="position:fixed;right:8px;bottom:4px;color:#6a5a4a;font-size:12px;z-index:11">versione __VERSIONE__</div>
+<script src="$GODOT_URL?v=__VERSIONE__"></script>
+<script type="module">
+import './js/ponte.js?v=__VERSIONE__';
+import { sbloccaAudio } from './js/suoni.js?v=__VERSIONE__';
+
+const GODOT_CONFIG = $GODOT_CONFIG;
+const VERSIONE = '__VERSIONE__';
+GODOT_CONFIG.mainPack = (GODOT_CONFIG.mainPack || 'index.pck') + '?v=' + VERSIONE;
+const engine = new Engine(GODOT_CONFIG);
+const stato = document.getElementById('stato');
+const q = new URLSearchParams(location.search);
+
+async function schermoAcceso() {
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ }
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ } }
+  });
+}
+// sblocca la voce del Narratore (i browser la permettono solo dopo un tocco)
+function sbloccaVoce() {
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); speechSynthesis.getVoices(); } catch (e) { /* ok */ }
+}
+
+let partito = false;
+async function parti() {
+  if (partito) return;
+  partito = true;
+  sbloccaAudio(); sbloccaVoce(); schermoAcceso();
+  if (!q.has('noschermo')) {
+    const d = document.documentElement;
+    try { await (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d); } catch (e) { /* ok */ }
+  }
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) { stato.textContent = 'Questo browser non riesce ad aprire il gioco: ' + missing.join(', '); return; }
+  stato.innerHTML = 'Il Narratore prepara la piazza... <progress id="pr"></progress>';
+  const pr = document.getElementById('pr');
+  try {
+    await engine.startGame({ onProgress(cur, tot) { if (cur > 0 && tot > 0) { pr.value = cur; pr.max = tot; } } });
+    document.getElementById('avvio').remove();
+  } catch (e) {
+    console.error(e);
+    stato.textContent = 'Errore: ' + (e?.message || e);
+  }
+}
+document.getElementById('apri').addEventListener('click', parti);
+if (q.has('auto') || q.has('subito')) parti();
+</script>
+</body>
+</html>

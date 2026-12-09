@@ -1,0 +1,1184 @@
+{
+ "personaggi": [
+  {
+   "id": "washerwoman",
+   "en": "Washerwoman",
+   "nome": "Lavandaia",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Inizi sapendo che 1 di 2 giocatori è un determinato Cittadino.",
+   "promemoria": [
+    "Cittadino",
+    "Sbagliato"
+   ],
+   "prima": true,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "librarian",
+   "en": "Librarian",
+   "nome": "Bibliotecario",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Inizi sapendo che 1 di 2 giocatori è un determinato Forestiero (oppure che non ce ne sono).",
+   "promemoria": [
+    "Forestiero",
+    "Sbagliato"
+   ],
+   "prima": true,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "investigator",
+   "en": "Investigator",
+   "nome": "Investigatore",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Inizi sapendo che 1 di 2 giocatori è un determinato Scagnozzo.",
+   "promemoria": [
+    "Scagnozzo",
+    "Sbagliato"
+   ],
+   "prima": true,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "chef",
+   "en": "Chef",
+   "nome": "Cuoco",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Inizi sapendo quante coppie di giocatori Malvagi siedono vicini.",
+   "promemoria": [],
+   "prima": true,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "empath",
+   "en": "Empath",
+   "nome": "Empatico",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Ogni notte, scopri quanti dei tuoi 2 vicini vivi sono Malvagi.",
+   "promemoria": [],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "fortune_teller",
+   "en": "Fortune Teller",
+   "nome": "Indovino",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Ogni notte, scegli 2 giocatori: scopri se almeno uno dei due è il Demone. C'è un giocatore Buono che per te risulta Demone.",
+   "promemoria": [
+    "Falsa pista"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "undertaker",
+   "en": "Undertaker",
+   "nome": "Becchino",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Ogni notte*, scopri quale personaggio è morto giustiziato oggi.",
+   "promemoria": [
+    "Giustiziato"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "monk",
+   "en": "Monk",
+   "nome": "Monaco",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Ogni notte*, scegli un giocatore (non te stesso): stanotte è al sicuro dal Demone.",
+   "promemoria": [
+    "Protetto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "ravenkeeper",
+   "en": "Ravenkeeper",
+   "nome": "Ammaestratore di Corvi",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Se muori di notte, vieni svegliato e scegli un giocatore: ne scopri il personaggio.",
+   "promemoria": [],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "virgin",
+   "en": "Virgin",
+   "nome": "Vergine",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "La prima volta che vieni accusato, se chi ti accusa è un Cittadino, viene giustiziato immediatamente.",
+   "promemoria": [
+    "Nessuna abilità"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "slayer",
+   "en": "Slayer",
+   "nome": "Giustiziere",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Una volta per partita, durante il giorno, scegli pubblicamente un giocatore: se è il Demone, muore.",
+   "promemoria": [
+    "Nessuna abilità"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "soldier",
+   "en": "Soldier",
+   "nome": "Soldato",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Sei al sicuro dal Demone.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "mayor",
+   "en": "Mayor",
+   "nome": "Sindaco",
+   "tipo": "cittadino",
+   "ed": "tb",
+   "abilita": "Se restano solo 3 giocatori vivi e non avviene nessuna esecuzione, la tua squadra vince. Se muori di notte, potrebbe morire un altro giocatore al posto tuo.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "butler",
+   "en": "Butler",
+   "nome": "Maggiordomo",
+   "tipo": "forestiero",
+   "ed": "tb",
+   "abilita": "Ogni notte, scegli un giocatore (non te stesso): domani puoi votare solo se vota anche lui.",
+   "promemoria": [
+    "Padrone"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "drunk",
+   "en": "Drunk",
+   "nome": "Ubriacone",
+   "tipo": "forestiero",
+   "ed": "tb",
+   "abilita": "Non sai di essere l'Ubriacone. Pensi di essere un Cittadino, ma non lo sei.",
+   "promemoria": [
+    "Ubriaco"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": true
+  },
+  {
+   "id": "recluse",
+   "en": "Recluse",
+   "nome": "Recluso",
+   "tipo": "forestiero",
+   "ed": "tb",
+   "abilita": "Potresti risultare Malvagio, Scagnozzo o Demone, anche da morto.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "saint",
+   "en": "Saint",
+   "nome": "Santo",
+   "tipo": "forestiero",
+   "ed": "tb",
+   "abilita": "Se muori giustiziato, la tua squadra perde.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "poisoner",
+   "en": "Poisoner",
+   "nome": "Avvelenatore",
+   "tipo": "scagnozzo",
+   "ed": "tb",
+   "abilita": "Ogni notte, scegli un giocatore: è avvelenato stanotte e domani.",
+   "promemoria": [
+    "Avvelenato"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "spy",
+   "en": "Spy",
+   "nome": "Spia",
+   "tipo": "scagnozzo",
+   "ed": "tb",
+   "abilita": "Ogni notte vedi il Grimorio. Potresti risultare Buono, Cittadino o Forestiero, anche da morto.",
+   "promemoria": [],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "scarlet_woman",
+   "en": "Scarlet Woman",
+   "nome": "Donna Scarlatta",
+   "tipo": "scagnozzo",
+   "ed": "tb",
+   "abilita": "Se ci sono 5 o più giocatori vivi e il Demone muore, diventi tu il Demone. (I Viaggiatori non contano.)",
+   "promemoria": [
+    "Demone"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "baron",
+   "en": "Baron",
+   "nome": "Barone",
+   "tipo": "scagnozzo",
+   "ed": "tb",
+   "abilita": "Ci sono Forestieri in più in gioco. [+2 Forestieri]",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": true
+  },
+  {
+   "id": "imp",
+   "en": "Imp",
+   "nome": "Diavolo",
+   "tipo": "demone",
+   "ed": "tb",
+   "abilita": "Ogni notte*, scegli un giocatore: muore. Se ti uccidi così, uno Scagnozzo diventa il Diavolo.",
+   "promemoria": [
+    "Morto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "grandmother",
+   "en": "Grandmother",
+   "nome": "Nonna",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Inizi sapendo un giocatore Buono e il suo personaggio. Se il Demone lo uccide, muori anche tu.",
+   "promemoria": [
+    "Nipote"
+   ],
+   "prima": true,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "sailor",
+   "en": "Sailor",
+   "nome": "Marinaio",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Ogni notte, scegli un giocatore vivo: uno di voi due è ubriaco fino al crepuscolo. Non puoi morire.",
+   "promemoria": [
+    "Ubriaco"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "chambermaid",
+   "en": "Chambermaid",
+   "nome": "Governante",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Ogni notte, scegli 2 giocatori vivi (non te stesso): scopri quanti di loro si sono svegliati stanotte per la propria abilità.",
+   "promemoria": [],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "exorcist",
+   "en": "Exorcist",
+   "nome": "Esorcista",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Ogni notte*, scegli un giocatore (diverso dalla notte precedente): se è il Demone, scopre chi sei e stanotte non si sveglia.",
+   "promemoria": [
+    "Scelto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "innkeeper",
+   "en": "Innkeeper",
+   "nome": "Oste",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Ogni notte*, scegli 2 giocatori: stanotte non possono morire, ma uno dei due è ubriaco fino al crepuscolo.",
+   "promemoria": [
+    "Protetto",
+    "Protetto",
+    "Ubriaco"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "gambler",
+   "en": "Gambler",
+   "nome": "Scommettitore",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Ogni notte*, scegli un giocatore e indovina il suo personaggio: se sbagli, muori.",
+   "promemoria": [
+    "Morto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "gossip",
+   "en": "Gossip",
+   "nome": "Pettegolo",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Ogni giorno puoi fare un'affermazione pubblica. Stanotte, se era vera, muore un giocatore.",
+   "promemoria": [
+    "Morto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "courtier",
+   "en": "Courtier",
+   "nome": "Cortigiano",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Una volta per partita, di notte, scegli un personaggio: è ubriaco per 3 notti e 3 giorni.",
+   "promemoria": [
+    "Ubriaco 3",
+    "Ubriaco 2",
+    "Ubriaco 1",
+    "Nessuna abilità"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "professor",
+   "en": "Professor",
+   "nome": "Professore",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Una volta per partita, di notte*, scegli un giocatore morto: se è un Cittadino, torna in vita.",
+   "promemoria": [
+    "Resuscitato",
+    "Nessuna abilità"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "minstrel",
+   "en": "Minstrel",
+   "nome": "Menestrello",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Quando uno Scagnozzo muore giustiziato, tutti gli altri giocatori (tranne i Viaggiatori) sono ubriachi fino al crepuscolo di domani.",
+   "promemoria": [
+    "Tutti ubriachi"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "tea_lady",
+   "en": "Tea Lady",
+   "nome": "Donna del Tè",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "Se entrambi i tuoi vicini vivi sono Buoni, non possono morire.",
+   "promemoria": [
+    "Non può morire",
+    "Non può morire"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "pacifist",
+   "en": "Pacifist",
+   "nome": "Pacifista",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "I giocatori Buoni giustiziati potrebbero non morire.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "fool",
+   "en": "Fool",
+   "nome": "Matto",
+   "tipo": "cittadino",
+   "ed": "bmr",
+   "abilita": "La prima volta che stai per morire, non muori.",
+   "promemoria": [
+    "Nessuna abilità"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "tinker",
+   "en": "Tinker",
+   "nome": "Aggiustatutto",
+   "tipo": "forestiero",
+   "ed": "bmr",
+   "abilita": "Potresti morire in qualunque momento.",
+   "promemoria": [
+    "Morto"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "moonchild",
+   "en": "Moonchild",
+   "nome": "Figlia della Luna",
+   "tipo": "forestiero",
+   "ed": "bmr",
+   "abilita": "Quando scopri di essere morta, scegli pubblicamente 1 giocatore vivo. Stanotte, se è Buono, muore.",
+   "promemoria": [
+    "Morto"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "goon",
+   "en": "Goon",
+   "nome": "Sgherro",
+   "tipo": "forestiero",
+   "ed": "bmr",
+   "abilita": "Ogni notte, il primo giocatore che ti sceglie con la sua abilità è ubriaco fino al crepuscolo. Diventi del suo allineamento.",
+   "promemoria": [
+    "Ubriaco"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "lunatic",
+   "en": "Lunatic",
+   "nome": "Lunatico",
+   "tipo": "forestiero",
+   "ed": "bmr",
+   "abilita": "Pensi di essere un Demone, ma non lo sei. Il Demone sa chi sei e chi scegli di notte.",
+   "promemoria": [
+    "Attacco 1",
+    "Attacco 2",
+    "Attacco 3"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": true
+  },
+  {
+   "id": "godfather",
+   "en": "Godfather",
+   "nome": "Padrino",
+   "tipo": "scagnozzo",
+   "ed": "bmr",
+   "abilita": "Inizi sapendo quali Forestieri sono in gioco. Se uno di loro è morto oggi, stanotte scegli un giocatore: muore. [-1 o +1 Forestiero]",
+   "promemoria": [
+    "Morto oggi",
+    "Morto"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": true
+  },
+  {
+   "id": "devils_advocate",
+   "en": "Devil's Advocate",
+   "nome": "Avvocato del Diavolo",
+   "tipo": "scagnozzo",
+   "ed": "bmr",
+   "abilita": "Ogni notte, scegli un giocatore vivo (diverso dalla notte precedente): se domani viene giustiziato, non muore.",
+   "promemoria": [
+    "Sopravvive"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "assassin",
+   "en": "Assassin",
+   "nome": "Assassino",
+   "tipo": "scagnozzo",
+   "ed": "bmr",
+   "abilita": "Una volta per partita, di notte*, scegli un giocatore: muore, anche se per qualche motivo non potrebbe.",
+   "promemoria": [
+    "Morto",
+    "Nessuna abilità"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "mastermind",
+   "en": "Mastermind",
+   "nome": "La Mente",
+   "tipo": "scagnozzo",
+   "ed": "bmr",
+   "abilita": "Se il Demone muore giustiziato (finendo la partita), si gioca un giorno in più. Se in quel giorno viene giustiziato un giocatore, la sua squadra perde.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "zombuul",
+   "en": "Zombuul",
+   "nome": "Zombuul",
+   "tipo": "demone",
+   "ed": "bmr",
+   "abilita": "Ogni notte*, se oggi non è morto nessuno, scegli un giocatore: muore. La prima volta che muori, sembri morto ma resti vivo.",
+   "promemoria": [
+    "Morto",
+    "Morto finto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "pukka",
+   "en": "Pukka",
+   "nome": "Pukka",
+   "tipo": "demone",
+   "ed": "bmr",
+   "abilita": "Ogni notte, scegli un giocatore: è avvelenato. Il giocatore avvelenato in precedenza muore e torna sano.",
+   "promemoria": [
+    "Avvelenato",
+    "Morto"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "shabaloth",
+   "en": "Shabaloth",
+   "nome": "Shabaloth",
+   "tipo": "demone",
+   "ed": "bmr",
+   "abilita": "Ogni notte*, scegli 2 giocatori: muoiono. Un giocatore morto che hai scelto la notte precedente potrebbe essere rigurgitato.",
+   "promemoria": [
+    "Morto",
+    "Morto",
+    "Vivo"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "po",
+   "en": "Po",
+   "nome": "Po",
+   "tipo": "demone",
+   "ed": "bmr",
+   "abilita": "Ogni notte*, puoi scegliere un giocatore: muore. Se l'ultima volta non hai scelto nessuno, scegli 3 giocatori stanotte.",
+   "promemoria": [
+    "Morto",
+    "Morto",
+    "Morto",
+    "3 attacchi"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "clockmaker",
+   "en": "Clockmaker",
+   "nome": "Orologiaio",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Inizi sapendo quanti passi separano il Demone dal suo Scagnozzo più vicino.",
+   "promemoria": [],
+   "prima": true,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "dreamer",
+   "en": "Dreamer",
+   "nome": "Sognatore",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Ogni notte, scegli un giocatore (non te stesso né un Viaggiatore): scopri 1 personaggio Buono e 1 Malvagio, uno dei quali è il suo.",
+   "promemoria": [],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "snake_charmer",
+   "en": "Snake Charmer",
+   "nome": "Ammaliatore di Serpenti",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Ogni notte, scegli un giocatore vivo: se è il Demone, vi scambiate personaggio e allineamento; poi il nuovo Ammaliatore è avvelenato.",
+   "promemoria": [
+    "Avvelenato"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "mathematician",
+   "en": "Mathematician",
+   "nome": "Matematico",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Ogni notte, scopri quante abilità dei giocatori hanno funzionato in modo anomalo (da ieri all'alba) a causa dell'abilità di un altro personaggio.",
+   "promemoria": [
+    "Anomalo"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "flowergirl",
+   "en": "Flowergirl",
+   "nome": "Fioraia",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scopri se oggi il Demone ha votato.",
+   "promemoria": [
+    "Il Demone ha votato",
+    "Il Demone non ha votato"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "town_crier",
+   "en": "Town Crier",
+   "nome": "Banditore",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scopri se oggi uno Scagnozzo ha accusato qualcuno.",
+   "promemoria": [
+    "Uno Scagnozzo ha accusato",
+    "Nessuno Scagnozzo ha accusato"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "oracle",
+   "en": "Oracle",
+   "nome": "Oracolo",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scopri quanti giocatori morti sono Malvagi.",
+   "promemoria": [],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "savant",
+   "en": "Savant",
+   "nome": "Savant",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Ogni giorno puoi far visita al Narratore per scoprire 2 cose: una è vera e una è falsa.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "seamstress",
+   "en": "Seamstress",
+   "nome": "Sarta",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Una volta per partita, di notte, scegli 2 giocatori (non te stesso): scopri se hanno lo stesso allineamento.",
+   "promemoria": [
+    "Nessuna abilità"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "philosopher",
+   "en": "Philosopher",
+   "nome": "Filosofo",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Una volta per partita, di notte, scegli un personaggio Buono: ottieni la sua abilità. Se quel personaggio è in gioco, è ubriaco.",
+   "promemoria": [
+    "Ubriaco",
+    "Usata"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "artist",
+   "en": "Artist",
+   "nome": "Artista",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Una volta per partita, durante il giorno, fai in privato al Narratore una domanda a cui si risponde sì o no.",
+   "promemoria": [
+    "Nessuna abilità"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "juggler",
+   "en": "Juggler",
+   "nome": "Giocoliere",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Durante il tuo primo giorno, indovina pubblicamente il personaggio di un massimo di 5 giocatori. Stanotte scopri quanti hai indovinato.",
+   "promemoria": [
+    "Giusto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "sage",
+   "en": "Sage",
+   "nome": "Saggio",
+   "tipo": "cittadino",
+   "ed": "sv",
+   "abilita": "Se il Demone ti uccide, scopri 2 giocatori: uno dei due è il Demone.",
+   "promemoria": [],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "mutant",
+   "en": "Mutant",
+   "nome": "Mutante",
+   "tipo": "forestiero",
+   "ed": "sv",
+   "abilita": "Se sei «Ossessionato» di essere un Forestiero, potresti essere giustiziato.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "sweetheart",
+   "en": "Sweetheart",
+   "nome": "Innocente",
+   "tipo": "forestiero",
+   "ed": "sv",
+   "abilita": "Quando muori, 1 giocatore è ubriaco da quel momento in poi.",
+   "promemoria": [
+    "Ubriaco"
+   ],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "barber",
+   "en": "Barber",
+   "nome": "Barbiere",
+   "tipo": "forestiero",
+   "ed": "sv",
+   "abilita": "Se sei morto oggi o stanotte, il Demone può scegliere 2 giocatori (non un altro Demone) che si scambiano il personaggio.",
+   "promemoria": [
+    "Capelli tagliati"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "klutz",
+   "en": "Klutz",
+   "nome": "Imbranato",
+   "tipo": "forestiero",
+   "ed": "sv",
+   "abilita": "Quando scopri di essere morto, scegli pubblicamente 1 giocatore vivo: se è Malvagio, la tua squadra perde.",
+   "promemoria": [],
+   "prima": false,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "evil_twin",
+   "en": "Evil Twin",
+   "nome": "Gemello Cattivo",
+   "tipo": "scagnozzo",
+   "ed": "sv",
+   "abilita": "Tu e un giocatore dell'allineamento opposto sapete chi siete. Se il gemello Buono viene giustiziato, vince il Male. Il Bene non può vincere finché siete vivi entrambi.",
+   "promemoria": [
+    "Gemello"
+   ],
+   "prima": true,
+   "altre": false,
+   "setup": false
+  },
+  {
+   "id": "witch",
+   "en": "Witch",
+   "nome": "Strega",
+   "tipo": "scagnozzo",
+   "ed": "sv",
+   "abilita": "Ogni notte, scegli un giocatore: se domani accusa qualcuno, muore. Se restano solo 3 giocatori vivi, perdi questa abilità.",
+   "promemoria": [
+    "Maledetto"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "cerenovus",
+   "en": "Cerenovus",
+   "nome": "Ipnotista",
+   "tipo": "scagnozzo",
+   "ed": "sv",
+   "abilita": "Ogni notte, scegli un giocatore e un personaggio Buono: domani deve essere «Ossessionato» di essere quel personaggio, o potrebbe essere giustiziato.",
+   "promemoria": [
+    "Ossessionato"
+   ],
+   "prima": true,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "pit_hag",
+   "en": "Pit-Hag",
+   "nome": "Megera",
+   "tipo": "scagnozzo",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scegli un giocatore e un personaggio che non è in gioco: diventa quel personaggio. Se crei un Demone, stanotte le morti sono arbitrarie.",
+   "promemoria": [],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "fang_gu",
+   "en": "Fang Gu",
+   "nome": "Fang Gu",
+   "tipo": "demone",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scegli un giocatore: muore. Il primo Forestiero che scegli così diventa un Fang Gu Malvagio e muori tu al suo posto. [+1 Forestiero]",
+   "promemoria": [
+    "Morto",
+    "Una volta"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": true
+  },
+  {
+   "id": "vigormortis",
+   "en": "Vigormortis",
+   "nome": "Vigormortis",
+   "tipo": "demone",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scegli un giocatore: muore. Gli Scagnozzi che uccidi tengono la loro abilità e avvelenano 1 Cittadino loro vicino. [-1 Forestiero]",
+   "promemoria": [
+    "Morto",
+    "Ha l'abilità",
+    "Avvelenato"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": true
+  },
+  {
+   "id": "no_dashii",
+   "en": "No Dashii",
+   "nome": "No Dashii",
+   "tipo": "demone",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scegli un giocatore: muore. I tuoi 2 Cittadini vicini sono avvelenati.",
+   "promemoria": [
+    "Morto",
+    "Avvelenato",
+    "Avvelenato"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  },
+  {
+   "id": "vortox",
+   "en": "Vortox",
+   "nome": "Vortox",
+   "tipo": "demone",
+   "ed": "sv",
+   "abilita": "Ogni notte*, scegli un giocatore: muore. Le abilità dei Cittadini danno informazioni false. Ogni giorno, se nessuno viene giustiziato, vince il Male.",
+   "promemoria": [
+    "Morto"
+   ],
+   "prima": false,
+   "altre": true,
+   "setup": false
+  }
+ ],
+ "ordine": {
+  "tb": {
+   "prima": [
+    "minion_info",
+    "demon_info",
+    "poisoner",
+    "spy",
+    "washerwoman",
+    "librarian",
+    "investigator",
+    "chef",
+    "empath",
+    "fortune_teller",
+    "butler"
+   ],
+   "altre": [
+    "poisoner",
+    "monk",
+    "spy",
+    "scarlet_woman",
+    "imp",
+    "ravenkeeper",
+    "undertaker",
+    "empath",
+    "fortune_teller",
+    "butler"
+   ]
+  },
+  "bmr": {
+   "prima": [
+    "lunatic",
+    "minion_info",
+    "demon_info",
+    "sailor",
+    "courtier",
+    "godfather",
+    "devils_advocate",
+    "pukka",
+    "grandmother",
+    "chambermaid"
+   ],
+   "altre": [
+    "sailor",
+    "innkeeper",
+    "courtier",
+    "gambler",
+    "devils_advocate",
+    "exorcist",
+    "lunatic",
+    "zombuul",
+    "pukka",
+    "shabaloth",
+    "po",
+    "assassin",
+    "godfather",
+    "professor",
+    "gossip",
+    "tinker",
+    "moonchild",
+    "chambermaid"
+   ]
+  },
+  "sv": {
+   "prima": [
+    "philosopher",
+    "minion_info",
+    "demon_info",
+    "snake_charmer",
+    "evil_twin",
+    "witch",
+    "cerenovus",
+    "clockmaker",
+    "dreamer",
+    "seamstress",
+    "mathematician"
+   ],
+   "altre": [
+    "philosopher",
+    "snake_charmer",
+    "witch",
+    "cerenovus",
+    "pit_hag",
+    "fang_gu",
+    "vigormortis",
+    "no_dashii",
+    "vortox",
+    "barber",
+    "sage",
+    "dreamer",
+    "flowergirl",
+    "town_crier",
+    "oracle",
+    "seamstress",
+    "juggler",
+    "mathematician"
+   ]
+  }
+ },
+ "copioni": {
+  "tb": {
+   "nome": "Guai in Pentola",
+   "en": "Trouble Brewing",
+   "descr": "Il copione per iniziare: informazioni chiare, un solo Demone, bluff e veleno."
+  },
+  "bmr": {
+   "nome": "Luna Insanguinata",
+   "en": "Bad Moon Rising",
+   "descr": "Tante morti, protezioni e resurrezioni: si gioca sulla sopravvivenza."
+  },
+  "sv": {
+   "nome": "Sette e Violette",
+   "en": "Sects & Violets",
+   "descr": "Follia, scambi di personaggio e il Vortox: il copione più intricato."
+  }
+ },
+ "distribuzione": {
+  "5": [
+   3,
+   0,
+   1,
+   1
+  ],
+  "6": [
+   3,
+   1,
+   1,
+   1
+  ],
+  "7": [
+   5,
+   0,
+   1,
+   1
+  ],
+  "8": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "9": [
+   5,
+   2,
+   1,
+   1
+  ],
+  "10": [
+   7,
+   0,
+   2,
+   1
+  ],
+  "11": [
+   7,
+   1,
+   2,
+   1
+  ],
+  "12": [
+   7,
+   2,
+   2,
+   1
+  ],
+  "13": [
+   9,
+   0,
+   3,
+   1
+  ],
+  "14": [
+   9,
+   1,
+   3,
+   1
+  ],
+  "15": [
+   9,
+   2,
+   3,
+   1
+  ]
+ }
+}

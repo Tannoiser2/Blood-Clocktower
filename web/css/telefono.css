@@ -1,0 +1,140 @@
+/* Il telefono del giocatore: pergamena, inchiostro e sangue, come i fogli di Ravenswood Bluff.
+   Tutto sta in una schermata, senza barre di scorrimento. */
+@font-face { font-family: 'FellSC'; src: url('../font/IMFeENsc28P.ttf'); }
+@font-face { font-family: 'Fell'; src: url('../font/IMFeENrm28P.ttf'); }
+@font-face { font-family: 'Sharp'; src: url('../font/MedievalSharp.ttf'); }
+
+:root { --oro: #d9ad55; --oro2: #8a6a2c; --sangue: #c3332a; --perg: #efe2c4; --tenue: #b9a98a; --pan: rgba(18, 10, 14, .88);
+  --pan2: rgba(40, 18, 16, .92); --buono: #8cc8ff; --r: 10px; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { color: var(--perg); background: #120a0e linear-gradient(rgba(14, 6, 10, .55), rgba(14, 6, 10, .88)), url('../img/scene/taverna.webp') center / cover no-repeat fixed;
+  font-family: 'Fell', serif; font-size: 18px; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+body.notte { background-image: linear-gradient(rgba(6, 4, 16, .35), rgba(6, 4, 16, .75)), url('../img/scene/tel_notte.webp'); }
+body.giorno { background-image: linear-gradient(rgba(14, 6, 10, .55), rgba(14, 6, 10, .86)), url('../img/scene/giorno.webp'); }
+body.fine-bene { background-image: linear-gradient(rgba(14, 6, 10, .4), rgba(14, 6, 10, .85)), url('../img/scene/bene.webp'); }
+body.fine-male { background-image: linear-gradient(rgba(14, 6, 10, .4), rgba(14, 6, 10, .85)), url('../img/scene/male.webp'); }
+
+#app { height: 100dvh; display: flex; flex-direction: column; gap: 6px; padding: max(6px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom)); }
+h1, h2, h3 { font-family: 'FellSC', serif; margin: 0; color: var(--oro); font-weight: normal; }
+h1 { font-size: 21px; } h2 { font-size: 22px; } h3 { font-size: 17px; }
+p { margin: 0; }
+.box { background: var(--pan); border: 1.5px solid var(--oro2); border-radius: var(--r); padding: 8px 10px; min-width: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+.tenue { color: var(--tenue); } .male { color: #f06a5e; } .bene { color: var(--buono); } .oro { color: var(--oro); }
+.centro { text-align: center; }
+
+button, .bottone { font-family: 'FellSC', serif; font-size: 18px; color: var(--perg); background: #4a0f0a; border: 2px solid var(--oro);
+  border-radius: var(--r); padding: 9px 10px; min-width: 70px; cursor: pointer; text-decoration: none; text-align: center; line-height: 1.1; }
+button:active { transform: scale(.97); }
+button:disabled { opacity: .38; border-color: var(--tenue); }
+button.grande { font-size: 22px; padding: 12px 14px; width: 100%; }
+button.piccolo { font-size: 14px; padding: 6px 8px; min-width: 54px; }
+button.chiaro { background: rgba(0, 0, 0, .35); }
+input { font-family: 'FellSC', serif; font-size: 26px; width: 100%; padding: 10px; text-align: center; color: var(--perg);
+  background: rgba(0, 0, 0, .45); border: 2px solid var(--oro); border-radius: var(--r); -webkit-user-select: text; user-select: text; }
+
+.testata { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.testata h1 { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.testata .chi { flex: 0 0 auto; max-width: 48%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Sharp'; }
+
+.ingresso { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; }
+.ingresso .box { display: flex; flex-direction: column; gap: 10px; }
+.ingresso img.cop { width: 100%; border-radius: var(--r); border: 2px solid var(--oro2); max-height: 26vh; object-fit: cover; }
+
+.principale { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.piede { display: flex; gap: 6px; flex: 0 0 auto; }
+.piede button { flex: 1 1 0; min-width: 0; font-size: 16px; padding: 10px 4px; }
+.piede button.su { background: #7a1a10; box-shadow: 0 0 10px var(--oro); }
+.badge { display: inline-block; background: var(--sangue); color: #fff; border-radius: 10px; font-size: 12px; padding: 0 6px; margin-left: 4px; font-family: 'Fell'; }
+
+/* stato della fase */
+.fase { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: 'FellSC'; }
+.fase .t { font-size: 18px; color: var(--oro); white-space: nowrap; }
+.fase .x { font-size: 15px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* il personaggio */
+.io { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; flex: 1; overflow: hidden; }
+.io img.gett { width: min(56vw, 34vh); aspect-ratio: 1; filter: drop-shadow(0 6px 14px #000); }
+.io .nome { font-family: 'FellSC'; font-size: 28px; color: var(--oro); }
+.io .abil { font-size: 18px; text-align: center; line-height: 1.25; }
+.io .all { font-family: 'FellSC'; font-size: 19px; }
+.velato img.gett { filter: blur(14px) brightness(.4); }
+
+/* note (informazioni ricevute) */
+.note { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; width: 100%; }
+.note .n { background: rgba(0, 0, 0, .35); border-left: 3px solid var(--oro); padding: 4px 8px; border-radius: 6px; font-size: 16px; line-height: 1.2; white-space: pre-line; }
+.note .n.nuova { border-left-color: var(--sangue); background: rgba(90, 16, 10, .45); }
+.pagine { display: flex; gap: 6px; align-items: center; justify-content: center; }
+
+/* domande */
+.domanda { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1; }
+.domanda .t { font-size: 18px; line-height: 1.2; }
+.scelte { display: grid; gap: 6px; min-height: 0; flex: 1 1 auto; align-content: start; }
+.scelte.nomi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scelte.nomi.due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.scelte .opz { font-family: 'Sharp'; font-size: 17px; padding: 10px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(0, 0, 0, .4); }
+.scelte .opz.scelta { background: #7a1a10; border-color: #fff; box-shadow: 0 0 10px var(--oro); }
+.scelte .opz.morto { color: var(--tenue); border-style: dashed; }
+.scelte.pers { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.scelte.pers .opz { padding: 2px; background: transparent; border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; font-size: 10.5px; white-space: normal; line-height: 1; }
+.scelte.pers .opz img { width: 100%; aspect-ratio: 1; }
+.scelte.pers .opz.scelta { border-color: var(--oro); background: rgba(122, 26, 16, .7); }
+.scelte.sino { grid-template-columns: 1fr 1fr; }
+.scelte.sino .opz { font-family: 'FellSC'; font-size: 34px; padding: 22px 4px; }
+.voto { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; justify-content: center; }
+.voto .chi { font-family: 'Sharp'; font-size: 30px; color: var(--oro); }
+.voto .bott { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.voto .bott button { font-size: 40px; padding: 26px 4px; }
+.voto .bott button.si { background: #1d5c2a; }
+.voto .bott button.scelta { box-shadow: 0 0 16px #fff; border-color: #fff; }
+
+/* piazza */
+.piazza { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(46px, 64px); gap: 5px; align-content: start; flex: 1; min-height: 0; overflow: hidden; }
+.piazza .g { background: rgba(0, 0, 0, .45); border: 1.5px solid var(--oro2); border-radius: 8px; padding: 3px; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.piazza .g img { width: 38px; height: 38px; flex: 0 0 38px; }
+.piazza .g .n { font-family: 'Sharp'; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; line-height: 1.05; }
+.piazza .g .n small { display: block; color: var(--tenue); font-family: 'Fell'; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.piazza .g.morto { opacity: .6; border-style: dashed; }
+.piazza .g.me { border-color: var(--oro); box-shadow: 0 0 6px var(--oro); }
+.piazza .g.blocco { border-color: var(--sangue); box-shadow: 0 0 8px var(--sangue); }
+
+/* azioni */
+.azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+.azioni button { font-size: 17px; padding: 12px 4px; }
+.azioni button.largo { grid-column: span 2; }
+
+.notte-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.notte-box .grosso { font-family: 'FellSC'; font-size: 30px; color: #cfc6ff; text-shadow: 0 2px 10px #000; }
+.sospetti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: 100%; }
+.sospetti button { font-family: 'Sharp'; font-size: 15px; padding: 8px 2px; background: rgba(10, 6, 30, .6); border-color: #8f86c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sospetti button.s1 { background: rgba(140, 100, 20, .7); border-color: var(--oro); }
+.sospetti button.s2 { background: rgba(140, 20, 16, .8); border-color: #ff8a7a; }
+
+.sala .elenco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.sala .elenco div { font-family: 'Sharp'; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sala .cop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sala .cop button { padding: 3px; background: rgba(0, 0, 0, .3); border-color: var(--oro2); font-size: 13px; }
+.sala .cop button.si { border-color: var(--oro); border-width: 3px; background: rgba(122, 26, 16, .6); }
+.sala .cop img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; }
+.riga { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.sala { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+
+.fine .ruoli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; font-size: 15px; }
+.fine .ruoli div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fine .ruoli b { font-family: 'Sharp'; font-weight: normal; }
+.velo { position: fixed; inset: 0; background: rgba(8, 4, 6, .94); z-index: 20; display: flex; flex-direction: column; gap: 10px; padding: 14px; justify-content: center; align-items: center; }
+.velo img { width: min(78vw, 52vh); aspect-ratio: 1; }
+.velo .abil { font-size: 19px; text-align: center; max-width: 520px; }
+
+/* aiuto */
+.aiuto-tab { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.aiuto-tab button { font-size: 12px; padding: 7px 2px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aiuto-tab button.su { background: #7a1a10; border-color: #fff; }
+.pagina { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1; overflow: hidden; }
+.pagina img.ill { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; max-height: 26vh; }
+.pagina p, .pagina li { font-size: 16px; line-height: 1.25; }
+.pagina ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.pagina.pers { align-items: center; text-align: center; }
+.pagina.pers img.gett { width: min(46vw, 26vh); aspect-ratio: 1; }
+.notte-ord p { font-size: 14px; line-height: 1.3; }
+.guida { font-size: 14.5px; color: var(--tenue); text-align: center; line-height: 1.15; margin-top: -2px; }
