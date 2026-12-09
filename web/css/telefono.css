@@ -161,3 +161,10 @@ img.ritr-grande { width: min(52vw, 30vh); aspect-ratio: 3 / 4; object-fit: cover
 .fine .ruoli .fr img { width: 34px; height: 45px; object-fit: cover; border-radius: 4px; flex: 0 0 34px; }
 .piede button { font-size: 13px; padding: 10px 1px; letter-spacing: 0; }
 .riga .grande { flex: 1; }
+
+.note .linguette { display: flex; gap: 6px; }
+.note .linguette button { flex: 1; min-width: 0; padding: 6px 4px; font-size: 13px; opacity: .65; }
+.note .linguette button.sel { opacity: 1; border-color: var(--oro); background: rgba(120, 80, 20, .45); }
+.note .n.dich { display: flex; gap: 8px; align-items: flex-start; }
+.note .n.dich img { width: 54px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 5px; border: 1px solid var(--oro); flex: none; }
+.note .n.dich div { flex: 1; min-width: 0; font-size: 15px; }

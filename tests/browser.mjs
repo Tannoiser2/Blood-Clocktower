@@ -124,6 +124,12 @@ while (Date.now() - t0 < DURATA && !fine) {
           await p.click('[data-az="nomina"]:not([disabled])', { timeout: 1500 });
           const ids = await p.evaluate(() => [...document.querySelectorAll('[data-ag]')].map((b) => b.dataset.ag));
           await p.click(`[data-ag="${ids[Math.floor(Math.random() * ids.length)]}"]`, { timeout: 2000 });
+        } else if (!visti['dich' + i] && i < 2 && Math.random() < 0.3) {
+          await p.click('[data-tab="io"]', { timeout: 2000 });
+          if (await p.$('.io.velato')) await p.click('#tocca-io', { timeout: 1500 });
+          await p.click('#vn-dich:not([disabled])', { timeout: 1500 });
+          visti['dich' + i] = 1;
+          await p.screenshot({ path: `${out}/${P}_tel${i}_dichiarati.png` });
         } else if (Math.random() < 0.2) {
           await p.click('[data-tab="piazza"]', { timeout: 2000 });
           if (!visti.piazza) { visti.piazza = 1; await p.screenshot({ path: `${out}/${P}_tel${i}_piazza.png` }); }

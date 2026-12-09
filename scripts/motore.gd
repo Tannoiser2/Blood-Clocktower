@@ -1890,4 +1890,18 @@ func segreto(i: int) -> Dictionary:
 	if ha(i, "savant") and not i in S.get("savant_oggi", []):
 		az.append("savant")
 	d["az"] = az
+	# chi conosci per certo (squadra del Male) e i bluff ricevuti: servono ai consigli sul telefono
+	var soci := []
+	var bluff := []
+	for f in g["fatti"]:
+		if f.get("t", "") == "squadra":
+			for j in [f["demone"]] + Array(f["scagnozzi"]):
+				if int(j) != i and not int(j) in soci:
+					soci.append(int(j))
+		if f.has("bluff"):
+			bluff = f["bluff"]
+	if not soci.is_empty():
+		d["soci"] = soci
+	if not bluff.is_empty():
+		d["bluff"] = bluff
 	return d

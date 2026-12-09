@@ -40,7 +40,8 @@ const FRASI = { demone: 'è il Demone', scagnozzo: 'è uno Scagnozzo', male: 'è
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function gett(id) { return `img/gettoni/${id || '_vuoto'}.webp`; }
 function ritr(id) { return id ? `img/ritratti/${id}.webp` : 'img/gettoni/_vuoto.webp'; }
-function descr(id) { return AI?.descr?.[id] || ''; }
+function descr(id) { return AI?.descr?.[id] || P[id]?.abilita || ''; }
+function seDich(id) { return AI?.se_dich?.[id] || ''; }
 function nomeP(id) { return P[id]?.nome || id; }
 function chiave() { return uid + ':' + codice; }
 function testata() {
@@ -162,7 +163,7 @@ function faseHtml() {
     rivela: 'Guarda il tuo personaggio coprendo lo schermo, poi tocca HO VISTO.',
     notte: 'Aspetta: quando tocca a te il telefono vibra e ti fa una domanda.',
     alba: 'Il Narratore annuncia sulla TV chi è morto stanotte.',
-    giorno: 'Discutete a voce. In AZIONI puoi dichiararti o usare un\'abilità pubblica.',
+    giorno: 'Discutete a voce. Dichiararti (in AZIONI) rende credibili le tue informazioni, ma ti espone al Demone.',
     accuse: 'In AZIONI › ACCUSA puoi accusare un giocatore (una volta al giorno).',
     voto: 'Vota SÌ o NO quando il telefono te lo chiede.',
     crepuscolo: 'Il sole tramonta: si giustizia chi è sul patibolo.',
@@ -179,21 +180,54 @@ function ioHtml() {
   let h = `<div class="io ${nascosto ? 'velato' : ''}" id="tocca-io">`;
   if (nascosto) h += `<img class="gett" src="${gett('_vuoto')}" alt=""><p class="tenue centro">Tocca la pietra per vedere il tuo personaggio (copri lo schermo).</p>`;
   else h += `<div class="carta"><img class="ritr" src="${ritr(mio.r)}" alt=""><div class="dx"><div class="nome">${esc(mio.nome)}</div><div class="all">${esc(TIPI[mio.tipo] || '')} · ${all}</div>
-    <p class="abil">«${esc(mio.abil)}»</p></div></div><p class="spiega">${esc(descr(mio.r))}</p>${extra}`;
+    <p class="abil">${esc(descr(mio.r) || mio.abil)}</p></div></div>${extra}`;
   h += '</div>';
   h += noteHtml();
   return h;
 }
 
+let vistaNote = 'info';
+// ciò che sai sui personaggi dichiarati in piazza: consigli e contraddizioni
+function dichiarati() {
+  const out = [];
+  S.g.forEach((p, i) => {
+    if (i === io || !p.d) return;
+    const r = [];
+    const stessi = S.g.map((q, j) => ({ q, j })).filter((x) => x.j !== i && x.q.d === p.d);
+    if ((mio?.soci || []).includes(i)) r.push('È un tuo alleato Malvagio: sta bluffando, aiutalo a essere creduto.');
+    else if ((mio?.bluff || []).includes(p.d)) r.push('Questo personaggio non è in gioco (è uno dei tuoi bluff): sta mentendo.');
+    if (p.d === mio?.r) {
+      r.push(mio.all === 'bene' ? `È il tuo stesso personaggio: mente${(S.copione || []).includes('drunk') ? ', a meno che l\'Ubriacone non sia tu senza saperlo' : ''}.` : 'Dice di essere ciò che sei tu.');
+    }
+    const altri = stessi.filter((x) => x.j !== io).map((x) => x.q.n);
+    if (altri.length) r.push(`Anche ${altri.join(', ')} dice di esserlo: almeno uno mente.`);
+    r.push(seDich(p.d));
+    out.push({ i, p, testo: r.join(' ') });
+  });
+  return out;
+}
+
 function noteHtml() {
   const note = (mio?.note || []).slice().reverse();
-  if (!note.length) return '';
+  const dic = dichiarati();
+  if (!note.length && !dic.length) return '';
+  if (vistaNote === 'info' && !note.length) vistaNote = 'dich';
+  if (vistaNote === 'dich' && !dic.length) vistaNote = 'info';
+  const linguette = `<div class="linguette"><button class="piccolo ${vistaNote === 'info' ? 'sel' : ''}" id="vn-info" ${note.length ? '' : 'disabled'}>COSA SAI (${note.length})</button><button class="piccolo ${vistaNote === 'dich' ? 'sel' : ''}" id="vn-dich" ${dic.length ? '' : 'disabled'}>DICHIARATI (${dic.length})</button></div>`;
+  if (vistaNote === 'dich') {
+    const per = 2;
+    const pagine = Math.max(1, Math.ceil(dic.length / per));
+    pagNote = Math.min(pagNote, pagine - 1);
+    let h = `<div class="box note">${linguette}${dic.slice(pagNote * per, pagNote * per + per).map((d) => `<div class="n dich"><img src="${ritr(d.p.d)}" alt=""><div><b>${esc(d.p.n)}</b> dice di essere <b>${esc(nomeP(d.p.d))}</b>${d.p.v ? '' : ' (morto)'}<br>${esc(d.testo)}</div></div>`).join('')}`;
+    if (pagine > 1) h += `<div class="pagine"><button class="piccolo" id="np" ${pagNote <= 0 ? 'disabled' : ''}>INDIETRO</button><span class="tenue">${pagNote + 1} / ${pagine}</span><button class="piccolo" id="nn" ${pagNote >= pagine - 1 ? 'disabled' : ''}>AVANTI</button></div>`;
+    return h + '</div>';
+  }
   const per = 3;
   const pagine = Math.max(1, Math.ceil(note.length / per));
   pagNote = Math.min(pagNote, pagine - 1);
   const nuove = note.length - noteViste;
   const vis = note.slice(pagNote * per, pagNote * per + per);
-  let h = `<div class="box note"><h3>Quello che sai (${note.length})</h3>${vis.map((n, k) => `<div class="n ${pagNote === 0 && k < nuove ? 'nuova' : ''}">${esc(n)}</div>`).join('')}`;
+  let h = `<div class="box note">${linguette}${vis.map((n, k) => `<div class="n ${pagNote === 0 && k < nuove ? 'nuova' : ''}">${esc(n)}</div>`).join('')}`;
   if (pagine > 1) h += `<div class="pagine"><button class="piccolo" id="np" ${pagNote <= 0 ? 'disabled' : ''}>PIÙ RECENTI</button><span class="tenue">${pagNote + 1} / ${pagine}</span><button class="piccolo" id="nn" ${pagNote >= pagine - 1 ? 'disabled' : ''}>PRECEDENTI</button></div>`;
   h += '</div>';
   return h;
@@ -268,13 +302,13 @@ function domandaHtml(d) {
 
 function anteprima(id) {
   if (!P[id]) return '';
-  return `<div class="anteprima"><img src="${ritr(id)}" alt=""><div><b>${esc(nomeP(id))}</b> <span class="tenue">${esc(TIPI[P[id].tipo])}</span><br>${esc(P[id].abilita)}</div></div>`;
+  return `<div class="anteprima"><img src="${ritr(id)}" alt=""><div><b>${esc(nomeP(id))}</b> <span class="tenue">${esc(TIPI[P[id].tipo])}</span><br>${esc(descr(id))}</div></div>`;
 }
 
 function ioHtmlGrande() {
   if (!mio) return '';
   const all = mio.all === 'male' ? '<span class="male">Malvagio</span>' : '<span class="bene">Buono</span>';
-  return `<img class="ritr-grande" src="${ritr(mio.r)}" alt=""><div class="nome">${esc(mio.nome)}</div><div class="all">${esc(TIPI[mio.tipo] || '')} · ${all}</div><p class="abil">«${esc(mio.abil)}»</p><p class="spiega">${esc(descr(mio.r))}</p>${consigli()}`;
+  return `<img class="ritr-grande" src="${ritr(mio.r)}" alt=""><div class="nome">${esc(mio.nome)}</div><div class="all">${esc(TIPI[mio.tipo] || '')} · ${all}</div><p class="spiega">${esc(descr(mio.r) || mio.abil)}</p>${consigli()}`;
 }
 
 // due righe per orientarsi, secondo il tipo di personaggio
@@ -454,6 +488,8 @@ function collega(d) {
   if (ti) ti.onclick = () => { nascosto = !nascosto; noteViste = (mio?.note || []).length; sessionStorage.setItem('bc_note', noteViste); partita(); };
   const np = app.querySelector('#np'); if (np) np.onclick = (e) => { e.stopPropagation(); pagNote--; partita(); };
   const nn = app.querySelector('#nn'); if (nn) nn.onclick = (e) => { e.stopPropagation(); pagNote++; partita(); };
+  const vi = app.querySelector('#vn-info'); if (vi) vi.onclick = (e) => { e.stopPropagation(); vistaNote = 'info'; pagNote = 0; partita(); };
+  const vd = app.querySelector('#vn-dich'); if (vd) vd.onclick = (e) => { e.stopPropagation(); vistaNote = 'dich'; pagNote = 0; partita(); };
   const cp = app.querySelector('#cp'); if (cp) cp.onclick = () => { pagCron--; partita(); };
   const cn = app.querySelector('#cn'); if (cn) cn.onclick = () => { pagCron++; partita(); };
   app.querySelectorAll('[data-sosp]').forEach((b) => {
@@ -512,7 +548,7 @@ function aiutoHtml() {
         const p = P[aiuto.sel];
         corpo = `<div class="box pagina pers"><img class="ritr-grande" src="${ritr(p.id)}" alt=""><h2>${esc(p.nome)} <span class="tenue">(${esc(p.en)})</span></h2>
           <p class="tenue">${esc(TIPI[p.tipo])} · ${['cittadino', 'forestiero'].includes(p.tipo) ? 'Buono' : 'Malvagio'}</p>
-          <p><i>«${esc(p.abilita)}»</i></p><p>${esc(AI.descr[p.id] || '')}</p><button class="grande chiaro" id="indietro">TUTTI I PERSONAGGI</button></div>`;
+          <p>${esc(descr(p.id))}</p><p class="tenue">${esc(seDich(p.id))}</p><button class="grande chiaro" id="indietro">TUTTI I PERSONAGGI</button></div>`;
       } else {
         corpo = `<div class="scelte pers">${ids.map((id) => `<button class="opz" data-info="${id}"><img src="${ritr(id)}" alt="">${esc(nomeP(id))}</button>`).join('')}</div>`;
       }
