@@ -35,7 +35,7 @@ static func malvagio_vero(m: Motore, p: int) -> bool:
 	return io(m, p)["all"] == "male"
 
 ## quanto il giocatore p sospetta j (Buono che ragiona)
-static func sospetto(m: Motore, p: int, j: int, con_annunci := false) -> float:
+static func sospetto(m: Motore, p: int, j: int, con_annunci := true) -> float:
 	if j == p:
 		return -99.0
 	var s := float(((p * 31 + j * 17 + int(m.S["n"])) % 13)) / 13.0      # un'impressione personale, fissa
@@ -71,8 +71,9 @@ static func sospetto(m: Motore, p: int, j: int, con_annunci := false) -> float:
 		if chi == p or chi == j:
 			continue
 		var f: Dictionary = a["f"]
-		# ci si fida di chi sembra pulito, poco di chi è già sospetto
-		var peso := 0.6 if sospetto(m, p, chi, false) < 1.6 else 0.1
+		# fiducia: chi è morto di notte quasi sempre era Buono; chi è vivo vale meno, e ancora meno
+		# se il personaggio che dichiara è conteso
+		var peso := _fiducia(m, chi)
 		match str(f.get("t", "")):
 			"tra":
 				if j in f["l"]:
@@ -97,15 +98,26 @@ static func sospetto(m: Motore, p: int, j: int, con_annunci := false) -> float:
 				s += 1.6
 		if mia == io(m, p)["r"]:
 			s += 4.0          # dichiara il mio personaggio: mente
-	# chi muore di notte di solito è Buono
+	# chi accusa giocatori di cui mi fido, o li ha accusati in passato, è un po' sospetto
+	for acc in m.S.get("accuse_storia", []):
+		if int(acc[0]) == j and int(acc[1]) != p:
+			var b := int(acc[1])
+			if not m.vivo_pubblico(b) and not _giustiziato(m, b):
+				s += 1.2       # ha accusato chi poi il Demone ha ucciso: quasi certamente un Buono
+	# chi muore di notte di solito è Buono; ma un giustiziato «morto» dopo cui la partita continua
+	# può essere lo Zombuul
 	if not m.vivo_pubblico(j):
-		s -= 3.0
+		if _giustiziato(m, j) and "zombuul" in Dati.copione(m.S["ed"]):
+			s += 1.0
+		else:
+			s -= 3.0
 	return s
 
 static func sospettati(m: Motore, p: int, solo_vivi := true) -> Array:
 	var l := []
+	var zomb := "zombuul" in Dati.copione(m.S["ed"])
 	for j in m.S["n"]:
-		if j != p and (not solo_vivi or m.vivo_pubblico(j)):
+		if j != p and (not solo_vivi or m.vivo_pubblico(j) or (zomb and m.vivo(j) == m.vivo(j) and _giustiziato(m, j) and not m.vivo_pubblico(j))):
 			l.append(j)
 	var mio := malvagio_vero(m, p)
 	var sq := squadra_nota(m, p)
@@ -267,12 +279,12 @@ static func vota(m: Motore, p: int, b: int) -> bool:
 	for j in m.vivi_pubblici():
 		if j != p:
 			migliore = maxf(migliore, sospetto(m, p, j))
-	var soglia := migliore - 1.1
+	var soglia := migliore - 0.5
 	if vivi <= 4:
 		soglia -= 0.6
-	# meglio un'esecuzione che nessuna: se il patibolo è vuoto, si vota più volentieri
-	if int(m.S["blocco"]["p"]) < 0:
-		soglia -= 0.5
+	# meglio un'esecuzione che nessuna, ma solo quando i giorni stringono
+	if int(m.S["blocco"]["p"]) < 0 and vivi <= 6:
+		soglia -= 0.4
 	if morto:
 		# il voto da morto vale oro: solo quando conta davvero
 		return s >= migliore - 0.2 and (vivi <= 5 or r.randf() < 0.3)
@@ -389,3 +401,23 @@ static func _annuncio(m: Motore, p: int) -> Dictionary:
 		"ruolo":
 			testo = "%s è %s." % [m.nome(int(f["p"])), Dati.nome(f["r"])]
 	return {"testo": testo, "f": f}
+
+static func _fiducia(m: Motore, chi: int) -> float:
+	var giustiziati := []
+	for k in m.S["giustiziato"]:
+		giustiziati.append(int(m.S["giustiziato"][k]))
+	if not m.vivo_pubblico(chi) and not chi in giustiziati:
+		return 1.0
+	var d := str(m.S["dich"].get(str(chi), ""))
+	if d == "":
+		return 0.15
+	for k in m.S["dich"]:
+		if int(k) != chi and str(m.S["dich"][k]) == d:
+			return 0.1
+	return 0.3
+
+static func _giustiziato(m: Motore, b: int) -> bool:
+	for k in m.S["giustiziato"]:
+		if int(m.S["giustiziato"][k]) == b:
+			return true
+	return false

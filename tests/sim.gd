@@ -70,6 +70,9 @@ func _gioca(ed: String, n: int, seme: int) -> void:
 		s["motivi"][mot] = s["motivi"].get(mot, 0) + 1
 	s["giorni"] += int(m.S["giorno"])
 	if OS.get_environment("STORIA") != "":
+		for g in m.S["g"]:
+			if Dati.tipo(g["orig"]) == "demone":
+				print("ESITO ", g["orig"], " ", m.S["vince"], " ", n)
 		for x in m.S["storia"]:
 			var k := str(x).split(" ")
 			print("STORIA ", " ".join(k.slice(0, 3)) if not str(x).begins_with("Muore") else "Muore " + str(x).get_slice("(", 1).get_slice(")", 0) + str(x).get_slice(":", 1))

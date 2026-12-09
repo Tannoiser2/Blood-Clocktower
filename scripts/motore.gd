@@ -1574,6 +1574,9 @@ func _nomina(a: int, b: int) -> bool:
 		return false
 	S["hanno_nominato"].append(a)
 	S["nominati"].append(b)
+	if not S.has("accuse_storia"):
+		S["accuse_storia"] = []
+	S["accuse_storia"].append([a, b])
 	if tipo_di(a) == "scagnozzo":
 		S["scagnozzo_accusa"] = true
 	evento.emit({"t": "accusa", "a": a, "b": b})
