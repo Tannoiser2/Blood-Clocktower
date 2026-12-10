@@ -1644,21 +1644,21 @@ func _votazione(a: int, b: int) -> void:
 			si_nomi.append(nome(int(k)))
 	var esito := ""
 	if conta < serve:
-		esito = "%s riceve %d voti, ma ne servivano almeno %d (la metà dei vivi): non va sul patibolo." % [nome(b), conta, serve]
+		esito = "%s riceve %s, ma ne servivano almeno %d (la metà dei vivi): non va sul patibolo." % [nome(b), _voti(conta), serve]
 	elif conta > prima:
 		S["blocco"] = {"p": b, "v": conta}
 		if chi_prima >= 0:
-			esito = "%s riceve %d voti, più dei %d di %s: ora è %s ad andare sul patibolo." % [nome(b), conta, prima, nome(chi_prima), nome(b)]
+			esito = "%s riceve %s, più dei %d di %s: ora è %s ad andare sul patibolo." % [nome(b), _voti(conta), prima, nome(chi_prima), nome(b)]
 		else:
-			esito = "%s riceve %d voti (ne servivano %d): va sul patibolo. Al tramonto sarà giustiziato, se nessuno prende più voti." % [nome(b), conta, serve]
+			esito = "%s riceve %s (ne servivano %d): va sul patibolo. Al tramonto sarà giustiziato, se nessuno prende più voti." % [nome(b), _voti(conta), serve]
 	elif conta == prima:
 		S["blocco"] = {"p": -1, "v": conta}
 		if chi_prima >= 0:
-			esito = "%s riceve %d voti, tanti quanti %s: pareggio, il patibolo resta vuoto." % [nome(b), conta, nome(chi_prima)]
+			esito = "%s riceve %s, tanti quanti %s: pareggio, il patibolo resta vuoto." % [nome(b), _voti(conta), nome(chi_prima)]
 		else:
-			esito = "%s riceve %d voti: pareggio con l'accusa precedente, il patibolo resta vuoto." % [nome(b), conta]
+			esito = "%s riceve %s: pareggio con l'accusa precedente, il patibolo resta vuoto." % [nome(b), _voti(conta)]
 	else:
-		esito = "%s riceve %d voti: bastano, ma %s ne ha già %d. Sul patibolo resta %s." % [nome(b), conta, nome(chi_prima) if chi_prima >= 0 else "un'accusa precedente", prima, nome(chi_prima) if chi_prima >= 0 else "nessuno"]
+		esito = "%s riceve %s: bastano, ma %s ne ha già %d. Sul patibolo resta %s." % [nome(b), _voti(conta), nome(chi_prima) if chi_prima >= 0 else "un'accusa precedente", prima, nome(chi_prima) if chi_prima >= 0 else "nessuno"]
 	_diario("Hanno votato SÌ per %s: %s." % [nome(b), ", ".join(si_nomi) if si_nomi.size() > 0 else "nessuno"])
 	evento.emit({"t": "esito_voto", "b": b, "conta": conta, "voti": esiti})
 	await narra(esito, "voto", "Esito del voto", 4.0)
@@ -1905,3 +1905,7 @@ func segreto(i: int) -> Dictionary:
 	if not bluff.is_empty():
 		d["bluff"] = bluff
 	return d
+
+## «1 voto», «3 voti»
+func _voti(k: int) -> String:
+	return "1 voto" if k == 1 else "%d voti" % k

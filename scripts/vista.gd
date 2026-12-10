@@ -114,6 +114,35 @@ func ritratto(id: String) -> Texture2D:
 	return _img[k]
 
 ## ritratto incorniciato (carta verticale con bordo dorato)
+## ritratto ritagliato a misura (riempie il riquadro senza bande)
+func ritaglio(id: String, w: float, h: float) -> TextureRect:
+	var t := figura(ritratto(id), w, h)
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.clip_contents = true
+	return t
+
+## bianco e nero sfumato, per i morti
+var _mat_morto: ShaderMaterial = null
+func mat_morto() -> ShaderMaterial:
+	if _mat_morto == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	float g = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+	COLOR = vec4(vec3(g * 0.7 + 0.08), c.a * 0.8);
+}"""
+		_mat_morto = ShaderMaterial.new()
+		_mat_morto.shader = sh
+	return _mat_morto
+
+func posti_umani(gl: Array) -> int:
+	var k := 0
+	for g in gl:
+		if not g["bot"]:
+			k += 1
+	return k
+
 func carta_ritratto(id: String, w: float, bordo := ORO) -> PanelContainer:
 	var p := PanelContainer.new()
 	var st := StyleBoxFlat.new()
@@ -292,11 +321,14 @@ func _sala() -> void:
 	griglia.add_theme_constant_override("v_separation", 10)
 	for g in gl:
 		var r := scatola(false, 8)
-		r.add_child(figura(gettone("_vuoto"), 50, 50))
-		r.add_child(testo(str(g["nome"]) + (" (finto)" if g["bot"] else ""), 26, TENUE if g["bot"] else PERGAMENA, F_NOME, 0))
+		var fs: Texture2D = null if g["bot"] else main.foto_posto(int(g["slot"]))
+		r.add_child(figura(fs if fs != null else gettone("_vuoto"), 50, 50))
+		r.add_child(testo(str(g["nome"]), 26, TENUE.darkened(0.1) if g["bot"] else PERGAMENA, F_NOME, 0))
 		r.custom_minimum_size.x = 205
 		griglia.add_child(r)
 	cg.add_child(griglia)
+	if gl.size() > posti_umani(gl):
+		cg.add_child(testo("In grigio i giocatori finti, mossi dal Narratore.", 22, TENUE, F_TESTO, 0, HORIZONTAL_ALIGNMENT_CENTER))
 	if gl.size() < 5:
 		cg.add_child(testo("Servono almeno 5 giocatori: aggiungi giocatori finti se siete in pochi.", 26, TENUE, F_TESTO, 820, HORIZONTAL_ALIGNMENT_CENTER))
 	pg.add_child(cg)
@@ -359,25 +391,47 @@ func _tavolo() -> void:
 	var H := size.y
 	var fine: bool = S["fase"] == "fine"
 	_barra(m)
-	# --- cerchio dei giocatori
+	# --- giocatori attorno al tavolo: riga in alto, colonna a destra, riga in basso, colonna a sinistra
+	# (in senso orario, così i vicini sul cerchio restano vicini anche sullo schermo)
 	var n: int = S["n"]
-	var destra := 560.0
-	var dim := 150.0 if n <= 8 else (132.0 if n <= 11 else (114.0 if n <= 13 else 100.0))
-	var cx := (W - destra) * 0.5
-	var cy := H * 0.53
-	var rx := (W - destra) * 0.5 - dim * 0.85
-	var ry := H * 0.5 - 150.0 - dim * 0.35
+	# con molti giocatori la colonna di destra si stringe per lasciare spazio ai personaggi
+	var destra := clampf(W * (0.29 if n <= 10 else 0.235), 420.0, 560.0)
+	var lati := 1 if n <= 8 else (2 if n <= 12 else 3)
+	var sopra := int(ceil((n - 2 * lati) / 2.0))
+	var sotto := n - 2 * lati - sopra
+	var area := Rect2(16, 96, W - destra - 26, H - 108)
+	# larghezza del ritratto: deve starci la riga più lunga e la colonna più alta (con il selfie che sporge)
+	var pw := 180.0
+	pw = minf(pw, (area.size.x / sopra - 16.0) / (2.3 + 0.27))
+	pw = minf(pw, (area.size.y - (lati + 1) * 10.0) / ((lati + 2) * (4.0 / 3.0 + 0.27)))
+	var ph := pw * 4.0 / 3.0
+	var tw := pw * 2.3          # ritratto + riquadro con nome e potere
+	var r := pw * 0.27          # raggio del selfie, centrato sull'angolo in alto a sinistra del ritratto
+	var dentro := Rect2(area.position + Vector2(r, r), area.size - Vector2(r, r))
+	var pos := []
+	for k in sopra:
+		pos.append(Vector2(dentro.position.x + (k + 0.5) * dentro.size.x / sopra - tw * 0.5, dentro.position.y))
+	var ylibero := dentro.size.y - 2.0 * ph - r
+	var ycol := dentro.position.y + ph + r
+	for k in lati:
+		pos.append(Vector2(dentro.end.x - tw, ycol + (k + 0.5) * ylibero / lati - ph * 0.5))
+	for k in sotto:
+		pos.append(Vector2(dentro.position.x + (sotto - k - 0.5) * dentro.size.x / sotto - tw * 0.5, dentro.end.y - ph))
+	for k in lati:
+		pos.append(Vector2(dentro.position.x, ycol + (lati - k - 0.5) * ylibero / lati - ph * 0.5))
 	for i in n:
-		var a := -PI / 2.0 + TAU * i / n
-		var pos := Vector2(cx + rx * cos(a), cy + ry * sin(a))
-		_posto(m, i, pos, dim, fine)
-	# --- racconto del Narratore al centro
-	_centro(m, Vector2(cx, cy), rx, ry)
+		pos[i].x = clampf(pos[i].x, dentro.position.x, dentro.end.x - tw)
+		_posto(m, i, pos[i], pw, fine)
+	# --- racconto del Narratore al centro, nello spazio fra le colonne
+	var cx := dentro.position.x + dentro.size.x * 0.5
+	var cy := dentro.position.y + dentro.size.y * 0.5
+	var wc := minf(dentro.size.x - 2.0 * tw - 2.0 * r - 40.0, 700.0)
+	_centro(m, Vector2(cx, cy), maxf(wc, 320.0))
 	# --- colonna destra
 	_colonna(m, W - destra + 10, 96, destra - 40, H - 120)
 	# --- un giocatore ha appena dichiarato un personaggio: lo mostro in grande con l'abilità
 	if not main.annuncio.is_empty():
-		_annuncio(m, Vector2(cx, cy))
+		_annuncio(m, Vector2(cx, cy - 40))
 
 func _barra(m: Motore) -> void:
 	var S: Dictionary = m.S
@@ -413,7 +467,7 @@ func _barra(m: Motore) -> void:
 	p.add_child(r)
 	metti(p, Vector2(16, 12), Vector2(W - 32, 70))
 
-func _posto(m: Motore, i: int, pos: Vector2, dim: float, fine: bool) -> void:
+func _posto(m: Motore, i: int, pos: Vector2, pw: float, fine: bool) -> void:
 	var S: Dictionary = m.S
 	var g: Dictionary = S["g"][i]
 	var vivo := m.vivo_pubblico(i)
@@ -421,100 +475,165 @@ func _posto(m: Motore, i: int, pos: Vector2, dim: float, fine: bool) -> void:
 	var accusato: bool = v.get("b", -1) == i and S["fase"] == "voto"
 	var accusatore: bool = v.get("a", -1) == i and S["fase"] == "voto"
 	var blocco: bool = int(S["blocco"]["p"]) == i and S["fase"] in ["accuse", "voto", "giorno"]
+	var ph := pw * 4.0 / 3.0
+	var tw := pw * 2.3
 	var c := Control.new()
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	metti(c, pos - Vector2(dim, dim) * 0.5, Vector2(dim, dim))
-	# anello: accusato, accusatore, sul patibolo
+	metti(c, pos, Vector2(tw, ph))
+	# cornice: accusato, accusatore, sul patibolo
 	if accusato or accusatore or blocco:
 		var anello := Panel.new()
+		var col := SANGUE if (accusato or blocco) else ORO
 		var st := StyleBoxFlat.new()
 		st.bg_color = Color(0, 0, 0, 0)
-		st.border_color = SANGUE if (accusato or blocco) else ORO
-		st.set_border_width_all(7)
-		st.set_corner_radius_all(int(dim))
-		st.shadow_color = (SANGUE if (accusato or blocco) else ORO) * Color(1, 1, 1, 0.7)
+		st.border_color = col
+		st.set_border_width_all(6)
+		st.set_corner_radius_all(14)
+		st.shadow_color = col * Color(1, 1, 1, 0.7)
 		st.shadow_size = 16
 		anello.add_theme_stylebox_override("panel", st)
 		anello.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(anello)
-		anello.position = Vector2(-8, -8)
-		anello.size = Vector2(dim + 16, dim + 16)
-	# gettone: a fine partita il personaggio vero, prima la pietra con l'eventuale dichiarazione
-	var id := "_vuoto"
-	if fine:
-		id = m.ruolo(i)
-	var t := figura(gettone(id), dim, dim)
-	if not vivo and not fine:
-		t.modulate = Color(0.55, 0.55, 0.6)
-	c.add_child(t)
+		anello.position = Vector2(-7, -7)
+		anello.size = Vector2(tw + 14, ph + 14)
 	var dich: String = S["dich"].get(str(i), "")
 	var mostra := m.ruolo(i) if fine else dich
+	# ritratto del personaggio dichiarato (a fine partita quello vero); senza dichiarazione la pietra vuota
 	if mostra != "":
-		# il ritratto del personaggio dichiarato (a fine partita quello vero), al posto della pietra
-		t.visible = false
-		var cr := carta_ritratto(mostra, dim * 0.92, (SANGUE if m.male(i) else Color("6fa8dc")) if fine else ORO)
-		cr.position = Vector2(dim * 0.04, -dim * 0.36)
+		var cr := carta_ritratto(mostra, pw, (SANGUE if m.male(i) else Color("6fa8dc")) if fine else ORO)
 		if not vivo:
-			cr.modulate = Color(0.55, 0.55, 0.6)
+			cr.get_child(0).material = mat_morto()
 		c.add_child(cr)
 	else:
-		var ini := testo(str(g["n"]).substr(0, 1).to_upper(), int(dim * 0.42), Color("3a3030"), F_NOME, 0, HORIZONTAL_ALIGNMENT_CENTER)
-		ini.add_theme_constant_override("shadow_offset_x", 0)
-		ini.add_theme_constant_override("shadow_offset_y", 0)
-		ini.position = Vector2(0, dim * 0.22)
-		ini.size = Vector2(dim, dim * 0.5)
-		c.add_child(ini)
+		# carta coperta: cornice come le altre, con la pietra vuota al centro
+		var cv := PanelContainer.new()
+		var sv := stile(Color(0.05, 0.03, 0.04, 0.9), ORO_SCURO, 3, 10)
+		sv.content_margin_left = 6
+		sv.content_margin_right = 6
+		sv.content_margin_top = 6
+		sv.content_margin_bottom = 6
+		cv.add_theme_stylebox_override("panel", sv)
+		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pv := figura(gettone("_vuoto"), pw - 12, ph - 12)
+		if not vivo:
+			pv.material = mat_morto()
+		cv.add_child(pv)
+		cv.size = Vector2(pw, ph)
+		c.add_child(cv)
+	# riquadro accanto: nome, personaggio dichiarato e il suo potere
+	var pq := PanelContainer.new()
+	var sq := stile(Color(0.05, 0.03, 0.04, 0.86), ORO_SCURO if vivo else Color(0.25, 0.25, 0.28), 2, 10)
+	sq.content_margin_left = 8
+	sq.content_margin_right = 8
+	sq.content_margin_top = 6
+	sq.content_margin_bottom = 6
+	pq.add_theme_stylebox_override("panel", sq)
+	pq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pq.clip_contents = true
+	var lw := tw - pw - 8.0 - 16.0
+	var vb := scatola(true, 2)
+	var fn := int(clampf(pw * 0.16, 18, 28))
+	var ln := testo(str(g["n"]), fn, PERGAMENA if vivo else TENUE, F_NOME, lw)
+	vb.add_child(ln)
+	if mostra != "":
+		var colp := ORO
+		if fine:
+			colp = SANGUE.lightened(0.25) if m.male(i) else Color("9fd0ff")
+		vb.add_child(testo(Dati.nome(mostra), int(clampf(pw * 0.14, 16, 25)), colp, F_TITOLO, lw))
+		# il potere deve stare nel riquadro: rimpicciolisco il carattere finché le righe stimate ci stanno
+		var ab := str(Dati.p(mostra).get("abilita", ""))
+		var spazio := ph - 12.0 - fn * 1.35 - clampf(pw * 0.14, 16, 25) * 1.35 - (clampf(pw * 0.12, 15, 21) * 1.3 if not vivo else 0.0)
+		var fa := clampf(pw * 0.118, 15, 21)
+		while fa > 12.0 and ceil(ab.length() * fa * 0.47 / lw + 0.35) * fa * 1.32 > spazio:
+			fa -= 1.0
+		var la := testo(ab, int(fa), Color("e6d3a8") if vivo else TENUE, F_TESTO, lw)
+		la.max_lines_visible = maxi(1, int(spazio / (fa * 1.32)))
+		la.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		vb.add_child(la)
+	else:
+		vb.add_child(testo("Non si è ancora dichiarato", int(clampf(pw * 0.12, 15, 21)), TENUE, F_TESTO, lw))
 	if not vivo:
-		var sud := figura(immagine("sudario"), dim * 0.34, dim * 0.95)
-		sud.position = Vector2(dim * 0.33, -dim * 0.42 if mostra != "" else -dim * 0.18)
-		c.add_child(sud)
+		vb.add_child(testo("Morto" + (" - ha ancora il voto" if bool(g["fantasma"]) and not fine else ""), int(clampf(pw * 0.12, 15, 21)), SANGUE.lightened(0.3), F_TITOLO, lw))
+	pq.add_child(vb)
+	c.add_child(pq)
+	pq.position = Vector2(pw + 8, 0)
+	pq.size = Vector2(tw - pw - 8, ph)
+	if not vivo:
+		# morto: ritratto e selfie in bianco e nero; resta solo il gettone del voto, se gli rimane
 		if bool(g["fantasma"]) and not fine:
-			var fv := figura(immagine("voto_fantasma"), dim * 0.34, dim * 0.34)
-			fv.position = Vector2(dim * 0.72, dim * 0.66)
+			var fv := figura(immagine("voto_fantasma"), pw * 0.34, pw * 0.34)
+			fv.position = Vector2(pw * 0.64, ph - pw * 0.36)
 			c.add_child(fv)
-	# esito del voto su ogni giocatore
+	# esito del voto su ogni giocatore, in basso sul ritratto
+	var segno := ""
+	var col_segno := ORO
 	if S["fase"] in ["voto", "accuse"] and v.has("voti") and not v.get("aperto", true):
 		var vv: Dictionary = v["voti"]
 		if vv.has(str(i)):
 			var si: bool = vv[str(i)]
-			var mano := testo("SÌ" if si else "no", int(dim * 0.26), Color("7fe08a") if si else TENUE, F_TITOLO, 0, HORIZONTAL_ALIGNMENT_CENTER)
-			mano.position = Vector2(-dim * 0.15, -dim * 0.16)
-			mano.size = Vector2(dim * 0.5, dim * 0.3)
-			c.add_child(mano)
-	elif S["fase"] == "voto" and v.get("aperto", false):
-		if m.domande.has(i):
-			var att := testo("...", int(dim * 0.3), ORO, F_TITOLO, 0, HORIZONTAL_ALIGNMENT_CENTER)
-			att.position = Vector2(-dim * 0.12, -dim * 0.2)
-			att.size = Vector2(dim * 0.4, dim * 0.3)
-			c.add_child(att)
-	# nome sotto
-	var pn := PanelContainer.new()
-	var st2 := stile(Color(0.05, 0.03, 0.04, 0.85), ORO_SCURO if vivo else Color(0.25, 0.25, 0.28), 1, 8)
-	st2.content_margin_top = 2
-	st2.content_margin_bottom = 2
-	st2.content_margin_left = 10
-	st2.content_margin_right = 10
-	st2.shadow_size = 0
-	pn.add_theme_stylebox_override("panel", st2)
-	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var nome_txt := str(g["n"])
-	if fine:
-		nome_txt += " - " + Dati.nome(m.ruolo(i))
-	elif dich != "":
-		nome_txt += " (" + Dati.nome(dich) + ")"
-	var ln := testo(nome_txt, 24 if (not fine and dich == "") else 20, PERGAMENA if vivo else TENUE, F_NOME, 0, HORIZONTAL_ALIGNMENT_CENTER)
-	if fine:
-		ln.add_theme_color_override("font_color", SANGUE.lightened(0.25) if m.male(i) else Color("9fd0ff"))
-	pn.add_child(ln)
-	c.add_child(pn)
-	var largo := maxf(dim * 1.5, 160.0 if (not fine and dich == "") else 250.0)
-	pn.custom_minimum_size = Vector2(largo, 0)
-	pn.position = Vector2(dim * 0.5 - largo * 0.5, dim + 2)
+			segno = "SÌ" if si else "NO"
+			col_segno = Color("7fe08a") if si else TENUE
+	elif S["fase"] == "voto" and v.get("aperto", false) and m.domande.has(i):
+		segno = "..."
+	if segno != "":
+		# timbro grande sul ritratto: verde pieno per SÌ, rosso scuro per NO
+		var fondo := Color(0.12, 0.08, 0.06, 0.92)
+		var bordo_s := ORO
+		var col_t := ORO
+		if segno == "SÌ":
+			fondo = Color(0.13, 0.5, 0.2, 0.96)
+			bordo_s = Color("b9f5c2")
+			col_t = Color("f4fff2")
+		elif segno == "NO":
+			fondo = Color(0.45, 0.07, 0.06, 0.96)
+			bordo_s = Color("ff9b8f")
+			col_t = Color("ffe9e4")
+		var ps := PanelContainer.new()
+		var ss := stile(fondo, bordo_s, 4, 14)
+		ss.content_margin_top = 2
+		ss.content_margin_bottom = 2
+		ss.content_margin_left = 8
+		ss.content_margin_right = 8
+		ss.shadow_color = Color(0, 0, 0, 0.8)
+		ss.shadow_size = 10
+		ps.add_theme_stylebox_override("panel", ss)
+		ps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ps.add_child(testo(segno, int(clampf(pw * 0.3, 26, 52)), col_t, F_TITOLO, 0, HORIZONTAL_ALIGNMENT_CENTER))
+		ps.custom_minimum_size = Vector2(pw * 0.86, 0)
+		c.add_child(ps)
+		ps.position = Vector2(pw * 0.07, ph * 0.4)
+	# selfie (o iniziale) in un cerchio centrato sull'angolo in alto a sinistra del ritratto
+	var r := pw * 0.27
+	var cerchio := Panel.new()
+	var sc := StyleBoxFlat.new()
+	sc.bg_color = Color(0.16, 0.1, 0.1)
+	sc.border_color = ORO if vivo else Color(0.4, 0.4, 0.45)
+	sc.set_border_width_all(3)
+	sc.set_corner_radius_all(int(r + 4))
+	sc.shadow_color = Color(0, 0, 0, 0.7)
+	sc.shadow_size = 8
+	cerchio.add_theme_stylebox_override("panel", sc)
+	cerchio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(cerchio)
+	cerchio.position = Vector2(-r - 3, -r - 3)
+	cerchio.size = Vector2(2 * r + 6, 2 * r + 6)
+	var ft: Texture2D = main.foto_di(i)
+	if ft != null:
+		var fr := figura(ft, 2 * r, 2 * r)
+		fr.position = Vector2(-r, -r)
+		fr.size = Vector2(2 * r, 2 * r)
+		if not vivo:
+			fr.material = mat_morto()
+		c.add_child(fr)
+	else:
+		var ini := testo(str(g["n"]).substr(0, 1).to_upper(), int(r * 1.15), PERGAMENA, F_NOME, 0, HORIZONTAL_ALIGNMENT_CENTER)
+		ini.position = Vector2(-r, -r)
+		ini.size = Vector2(2 * r, 2 * r)
+		c.add_child(ini)
 
-func _centro(m: Motore, centro: Vector2, rx: float, ry: float) -> void:
+func _centro(m: Motore, centro: Vector2, w: float) -> void:
 	var S: Dictionary = m.S
 	var nar: Dictionary = main.narrazione
-	var w := minf(rx * 1.1, 660.0)
 	var p := pannello(Color(0.06, 0.035, 0.05, 0.8), ORO_SCURO, 2)
 	var c := scatola(true, 10)
 	var tit := str(nar.get("titolo", ""))
@@ -544,7 +663,7 @@ func _centro(m: Motore, centro: Vector2, rx: float, ry: float) -> void:
 	p.custom_minimum_size = Vector2(w, 0)
 	metti(p, Vector2(centro.x - w * 0.5, centro.y - 150), Vector2(w, 0))
 	# riposiziona dopo il calcolo dell'altezza
-	p.resized.connect(func(): p.position.y = centro.y + 50.0 - p.size.y * 0.5)
+	p.resized.connect(func(): p.position.y = centro.y - p.size.y * 0.5)
 
 func _colonna(m: Motore, x: float, y: float, w: float, h: float) -> void:
 	var S: Dictionary = m.S
@@ -555,10 +674,13 @@ func _colonna(m: Motore, x: float, y: float, w: float, h: float) -> void:
 		var pc := pannello()
 		var cc := scatola(true, 10)
 		cc.add_child(testo("Comandi del giorno", 30, ORO, F_TITOLO, w - 40, HORIZONTAL_ALIGNMENT_CENTER))
-		var r1 := scatola(false, 10)
+		# su schermi stretti i due comandi vanno uno sotto l'altro
+		var stretto := w < 480.0
+		var r1 := scatola(stretto, 10)
+		var lb := (w - 40) if stretto else (w - 50) * 0.5
 		if f == "giorno":
-			r1.add_child(bottone("APRI LE ACCUSE", 24, func(): main.comando_tavolo("accuse"), true, (w - 50) * 0.5))
-		r1.add_child(bottone("CHIUDI IL GIORNO", 24, func(): main.comando_tavolo("fine"), true, (w - 50) * (0.5 if f == "giorno" else 1.0)))
+			r1.add_child(bottone("APRI LE ACCUSE", 20, func(): main.comando_tavolo("accuse"), true, lb))
+		r1.add_child(bottone("CHIUDI IL GIORNO", 20, func(): main.comando_tavolo("fine"), true, lb if f == "giorno" else (w - 40 if stretto else w - 50)))
 		cc.add_child(r1)
 		var r2 := scatola(false, 10)
 		r2.add_child(bottone("+1 MINUTO", 22, func(): main.comando_tavolo("piu"), true, (w - 50) * 0.5))
@@ -749,7 +871,7 @@ func _aiuto_personaggi(area: Rect2, A: Dictionary) -> void:
 		if id == sel:
 			b.add_theme_stylebox_override("normal", stile(Color(0.45, 0.1, 0.06, 0.8), ORO, 2, 10))
 		var v := scatola(true, 0)
-		v.add_child(figura(gettone(id), dim, dim))
+		v.add_child(ritaglio(id, dim, dim))
 		var t := testo(Dati.nome(id), 14, PERGAMENA, F_NOME, dim, HORIZONTAL_ALIGNMENT_CENTER)
 		t.custom_minimum_size.y = 34
 		v.add_child(t)
@@ -764,7 +886,7 @@ func _aiuto_personaggi(area: Rect2, A: Dictionary) -> void:
 	var w := area.size.x - gw - 70
 	var info := Dati.p(sel)
 	var rr := scatola(false, 18)
-	rr.add_child(figura(gettone(sel), 230, 230))
+	rr.add_child(ritaglio(sel, 230, 306))
 	var tt := scatola(true, 6)
 	tt.add_child(testo(Dati.nome(sel), 46, ORO, F_TITOLO, w - 270))
 	tt.add_child(testo("%s (%s) - %s" % [Dati.NOMI_TIPO[Dati.tipo(sel)], "Buono" if Dati.buono(sel) else "Malvagio", info["en"]], 25, TENUE, F_TITOLO, w - 270))
@@ -817,7 +939,7 @@ func _aiuto_notte(area: Rect2) -> void:
 				riga.add_child(figura(gettone("_vuoto"), 40, 40))
 			else:
 				nome_r = Dati.nome(id)
-				riga.add_child(figura(gettone(id), 40, 40))
+				riga.add_child(ritaglio(id, 40, 40))
 			riga.add_child(testo("%d. %s" % [k, nome_r], 21, PERGAMENA, F_TESTO, w * 0.5 - 70))
 			g.add_child(riga)
 		v.add_child(g)
@@ -841,4 +963,4 @@ func _annuncio(m: Motore, centro: Vector2) -> void:
 	v.add_child(testo(str(aiuto_dati().get("se_dich", {}).get(id, "")), 24, Color("e6d3a8"), F_TESTO, w))
 	r.add_child(v)
 	p.add_child(r)
-	metti(p, Vector2(centro.x - 450, centro.y - 260), Vector2(900, 0))
+	metti(p, Vector2(clampf(centro.x - 450, 16, size.x - 916), centro.y - 260), Vector2(900, 0))

@@ -330,6 +330,42 @@ func _cambiato() -> void:
 	rete.stato(d)
 	vista.ridisegna()
 
+## il selfie del giocatore i (null se non c'è: la TV mostra l'iniziale)
+func foto_di(i: int) -> Texture2D:
+	if motore == null or i < 0 or i >= motore.S["n"]:
+		return null
+	var g: Dictionary = motore.G(i)
+	if g["bot"]:
+		return null
+	return posti.get(int(g["slot"]), {}).get("tex")
+
+## il selfie del posto in sala
+func foto_posto(slot: int) -> Texture2D:
+	return posti.get(slot, {}).get("tex")
+
+## il selfie arriva come data URL (JPEG quadrato): diventa una texture rotonda
+func _foto(s: String) -> Texture2D:
+	var k := s.find("base64,")
+	if k < 0:
+		return null
+	var img := Image.new()
+	if img.load_jpg_from_buffer(Marshalls.base64_to_raw(s.substr(k + 7))) != OK:
+		return null
+	var lato := mini(img.get_width(), img.get_height())
+	if lato < 8:
+		return null
+	img = img.get_region(Rect2i((img.get_width() - lato) / 2, (img.get_height() - lato) / 2, lato, lato))
+	img.resize(192, 192, Image.INTERPOLATE_LANCZOS)
+	img.convert(Image.FORMAT_RGBA8)
+	for y in 192:
+		for x in 192:
+			var dd := Vector2(x - 95.5, y - 95.5).length()
+			if dd > 94.0:
+				var c := img.get_pixel(x, y)
+				c.a = clampf(96.0 - dd, 0.0, 1.0)
+				img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
 func _posto_di(slot: int) -> int:
 	if motore == null:
 		return -1
@@ -359,7 +395,12 @@ func _evento_rete(e: Dictionary) -> void:
 			var s := int(e.get("s", -1))
 			if s < 0 or s >= MAX_POSTI or str(e.get("uid", "")) == "":
 				return
-			posti[s] = {"uid": str(e["uid"]), "nome": str(e.get("nome", "?")).substr(0, 14)}
+			var foto := str(e.get("foto", ""))
+			var tex: Variant = posti.get(s, {}).get("tex")
+			if foto != str(posti.get(s, {}).get("foto", "")):
+				tex = _foto(foto)
+			posti[s] = {"uid": str(e["uid"]), "nome": str(e.get("nome", "?")).substr(0, 14), "foto": foto, "tex": tex}
+			vista.ridisegna()
 			if schermo == "sala":
 				opz["finti"] = mini(int(opz["finti"]), MAX_POSTI - posti.size())
 				rete.suono("tocca")

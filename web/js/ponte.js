@@ -68,7 +68,7 @@ window.FR = {
       ultimiSegreti = {};
       const url = base() + 'telefono.html?s=' + c + (q.get('rete') === 'locale' ? '&rete=locale' : '');
       coda.push({ e: 'stanza', codice: c, url, uid: rete.uid, ripresa });
-      const posto = (k, v) => coda.push({ e: 'posto', s: Number(k), uid: v?.uid || '', nome: v?.name || '' });
+      const posto = (k, v) => coda.push({ e: 'posto', s: Number(k), uid: v?.uid || '', nome: v?.name || '', foto: typeof v?.foto === 'string' && v.foto.length < 60000 ? v.foto : '' });
       stacca.push(rete.onFigli(`${RADICE}/${c}/seats`, {
         aggiunto: posto, cambiato: posto,
         tolto: (k) => coda.push({ e: 'via', s: Number(k) }),

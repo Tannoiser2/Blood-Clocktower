@@ -63,6 +63,7 @@ for (let i = 0; i < NT; i++) {
   try { await p.waitForSelector('#nome', { timeout: 60000 }); } catch (e) { await p.screenshot({ path: `${out}/${P}_tel${i}_errore.png` }); throw e; }
   if (i === 0) await p.screenshot({ path: `${out}/${P}_tel_nome.png` });
   await p.fill('#nome', nomi[i]);
+  if (i < 4 && process.env.FACCE) { await p.setInputFiles('#scatto', `${process.env.FACCE}/f${i}.jpg`); await p.waitForTimeout(400); if (i === 0) await p.screenshot({ path: `${out}/${P}_tel_selfie.png` }); }
   await p.click('#entra');
   tel.push(p);
   await tv.waitForTimeout(700);
@@ -119,6 +120,7 @@ while (Date.now() - t0 < DURATA && !fine) {
           await p.click(`[data-ap="${ids[Math.floor(Math.random() * ids.length)]}"]`, { timeout: 2000 });
           dichiarato[i] = 1;
           if (!visti.annuncio) { visti.annuncio = 1; await tv.waitForTimeout(1200); await foto_tv('annuncio'); }
+          else if (!visti.tavolo2) { visti.tavolo2 = 1; await tv.waitForTimeout(9000); await foto_tv('tavolo'); }
         } else if (/Accuse/.test(fase) && Math.random() < 0.15) {
           await p.click('[data-tab="azioni"]', { timeout: 2000 });
           await p.click('[data-az="nomina"]:not([disabled])', { timeout: 1500 });

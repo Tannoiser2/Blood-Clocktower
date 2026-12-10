@@ -11,6 +11,7 @@ let rete = null;
 let codice = (q.get('s') || '').toUpperCase().replace(/[^A-Z]/g, '');
 let uid = '';
 let nome = localStorage.getItem('bc_nome') || '';
+let foto = localStorage.getItem('bc_foto') || '';
 let slot = -1;
 let S = null;            // stato pubblico mandato dalla TV
 let mio = null;          // i miei segreti
@@ -54,6 +55,35 @@ function atto(k, v) {
 }
 function vibra(ms = 120) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ok */ } } }
 
+// ------------------------------------------------------------------ selfie
+// ritagliato quadrato e rimpicciolito (160 pixel, JPEG): sulla TV compare in un cerchio sull'angolo del personaggio
+function selfieHtml() {
+  return `<div class="selfie-riga"><label class="selfie">${foto ? `<img src="${foto}" alt="">` : '<span>FATTI UN SELFIE</span>'}<input type="file" accept="image/*" capture="user" id="scatto" hidden></label>
+    <p class="tenue">${foto ? 'Tocca la foto per rifarla.' : 'La tua faccia comparirà sulla TV accanto al tuo personaggio, così tutti sanno chi è chi.'}</p></div>`;
+}
+function legaSelfie(poi) {
+  const f = app.querySelector('#scatto');
+  if (f) f.onchange = (e) => scatta(e.target.files[0], poi);
+}
+async function scatta(file, poi) {
+  if (!file) return;
+  try {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    await new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; im.src = url; });
+    const lato = Math.min(im.naturalWidth, im.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = c.height = 160;
+    c.getContext('2d').drawImage(im, (im.naturalWidth - lato) / 2, (im.naturalHeight - lato) / 2, lato, lato, 0, 0, 160, 160);
+    foto = c.toDataURL('image/jpeg', 0.75);
+    URL.revokeObjectURL(url);
+    try { localStorage.setItem('bc_foto', foto); } catch (e) { /* ok */ }
+    if (slot >= 0 && rete) rete.set(`${RADICE}/${codice}/seats/${slot}/foto`, foto).catch(() => {});
+  } catch (e) { /* foto illeggibile: resta quella di prima */ }
+  poi();
+}
+function datiPosto() { return foto ? { uid, name: nome, foto } : { uid, name: nome }; }
+
 // ------------------------------------------------------------------ ingresso
 function schermataCodice(msg = '') {
   app.innerHTML = `${testata()}<div class="ingresso">
@@ -76,9 +106,11 @@ function schermataCodice(msg = '') {
 function schermataNome(msg = '') {
   app.innerHTML = `${testata()}<div class="ingresso"><img class="cop" src="img/scene/taverna.webp" alt="">
     <div class="box"><h2>Come ti chiami?</h2><p>Il nome comparirà sulla piazza della TV.</p>
-    <input id="nome" maxlength="12" placeholder="Il tuo nome" value="${esc(nome)}" autocomplete="off">
+    <input id="nome" maxlength="12" placeholder="Il tuo nome" value="${esc(nome)}" autocomplete="off">${selfieHtml()}
     <button class="grande" id="entra">ENTRA</button>${msg ? `<p class="male">${esc(msg)}</p>` : ''}</div></div>`;
   const i = app.querySelector('#nome');
+  i.oninput = () => { nome = i.value.slice(0, 12); };
+  legaSelfie(() => schermataNome());
   const entra = async () => {
     const n = i.value.trim().slice(0, 12);
     if (!n) return;
@@ -94,12 +126,12 @@ function schermataNome(msg = '') {
 async function siediti() {
   const attuali = (await rete.get(`${RADICE}/${codice}/seats`)) || {};
   for (let i = 0; i < 15; i++) {
-    if (attuali[i]?.uid === uid) { slot = i; await rete.set(`${RADICE}/${codice}/seats/${i}`, { uid, name: nome }); disegna(); return; }
+    if (attuali[i]?.uid === uid) { slot = i; await rete.set(`${RADICE}/${codice}/seats/${i}`, datiPosto()); disegna(); return; }
   }
   for (let i = 0; i < 15; i++) {
     if (attuali[i]) continue;
     try {
-      await rete.set(`${RADICE}/${codice}/seats/${i}`, { uid, name: nome });
+      await rete.set(`${RADICE}/${codice}/seats/${i}`, datiPosto());
       slot = i;
       rete.set(`${RADICE}/${codice}/members/${uid}`, true).catch(() => {});
       disegna();
@@ -117,7 +149,7 @@ function sala() {
   const n = (S.g || []).length;
   let h = `${testata()}<div class="sala">
     <div class="box"><h2>Giocatori: ${n}${n < 5 ? ' <span class="tenue">(minimo 5)</span>' : ''}</h2>
-    <div class="elenco">${(S.g || []).map((p) => `<div class="${p.s === slot ? 'oro' : ''}">${esc(p.n)}${p.b ? ' <span class="tenue">(finto)</span>' : ''}</div>`).join('')}</div></div>`;
+    <div class="elenco">${(S.g || []).map((p) => `<div class="${p.s === slot ? 'oro' : ''}">${esc(p.n)}${p.b ? ' <span class="tenue">(finto)</span>' : ''}</div>`).join('')}</div>${selfieHtml()}</div>`;
   if (capo) {
     const C = { tb: 'Trouble Brewing', bmr: 'Bad Moon Rising', sv: 'Sects & Violets' };
     h += `<div class="box"><h3>Copione</h3><div class="cop">${['tb', 'bmr', 'sv'].map((e) => `<button data-k="ed" data-v="${e}" class="${o.ed === e ? 'si' : ''}"><img src="img/scene/cop_${e}.webp" alt="">${C[e]}</button>`).join('')}</div></div>
@@ -132,6 +164,7 @@ function sala() {
   h += '<button class="chiaro" id="aiutosala">TUTORIAL, REGOLE E PERSONAGGI</button></div>';
   if (scheda === 'aiuto') h = `${testata()}<div class="principale">${aiutoHtml()}</div><button class="grande chiaro" id="chiudiaiuto">TORNA ALLA SALA</button>`;
   app.innerHTML = h;
+  legaSelfie(() => disegna());
   app.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { suona('tocca'); atto(b.dataset.k, b.dataset.v || ''); }; });
   const as = app.querySelector('#aiutosala'); if (as) as.onclick = () => { scheda = 'aiuto'; sala(); };
   const ca = app.querySelector('#chiudiaiuto'); if (ca) ca.onclick = () => { scheda = 'io'; sala(); };
@@ -269,8 +302,9 @@ function domandaHtml(d) {
   if (d.tipo === 'voto') {
     const b = S.g[d.accusato];
     const si = scelte[0] === 'si'; const no = scelte[0] === 'no';
-    return `<div class="box voto"><h2>Votazione</h2><img src="${gett(b?.d || '_vuoto')}" style="width:34vw;max-width:180px" alt="">
-      <div class="chi">${esc(b?.n || '')}</div><p class="centro">${esc(d.testo)}</p>
+    const dich = b?.d ? `<div class="ruolo">dice di essere <b>${esc(nomeP(b.d))}</b></div><p class="pot">${esc(descr(b.d))}</p>` : '<p class="pot tenue">Non si è dichiarato.</p>';
+    return `<div class="box voto"><h2>Votazione</h2><div class="accusato"><img src="${ritr(b?.d)}" alt=""><div><div class="chi">${esc(b?.n || '')}</div>${dich}</div></div>
+      <p class="centro">${esc(d.testo)}</p>
       <div class="bott"><button class="si ${si ? 'scelta' : ''}" data-s="si">SÌ</button><button class="${no ? 'scelta' : ''}" data-s="no">NO</button></div>
       <button class="grande" id="conferma" ${scelte.length ? '' : 'disabled'}>CONFERMA IL VOTO</button></div>`;
   }

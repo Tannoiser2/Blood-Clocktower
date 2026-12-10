@@ -9,7 +9,7 @@ TUTORIAL = [
   "In questa versione il Narratore è il computer: dà i personaggi, sveglia i giocatori di notte, dà le informazioni e tiene il conto di tutto."),
  ("taverna", "La TV e i telefoni",
   "La TV (o l'iPad collegato alla TV) è la piazza del villaggio: mostra solo ciò che è pubblico. Ognuno gioca con il proprio telefono, che è il suo segreto: personaggio, scelte notturne, informazioni e voti. "
-  "Per entrare: inquadrate il QR code sulla TV (o aprite la pagina del telefono e scrivete il codice di 4 lettere) e scrivete il vostro nome. "
+  "Per entrare: inquadrate il QR code sulla TV (o aprite la pagina del telefono e scrivete il codice di 4 lettere) e scrivete il vostro nome. Toccate il cerchio per farvi un selfie: sulla TV la vostra faccia comparirà sull'angolo del personaggio, così tutti sanno chi è chi. "
   "Il primo che entra è il capotavola: dal suo telefono, o dalla TV, sceglie il copione, quanti giocatori finti aggiungere (servono da 5 a 15 giocatori), quanto dura la discussione e se il Narratore parla."),
  ("grimorio", "Il tuo personaggio",
   "All'inizio ogni telefono mostra il tuo gettone: nome del personaggio, tipo (Cittadino, Forestiero, Scagnozzo o Demone), squadra (Buono o Malvagio) e abilità. Guardalo coprendo lo schermo, poi tocca HO VISTO. "
@@ -21,7 +21,7 @@ TUTORIAL = [
  ("alba", "L'alba",
   "Al mattino il Narratore annuncia chi è morto nella notte (o che non è morto nessuno). I morti restano in gioco: parlano, discutono e hanno ancora un solo voto per tutta la partita, segnato dal gettone bianco accanto al loro sudario sulla TV."),
  ("giorno", "Il giorno: discussione",
-  "Di giorno si parla a voce, in piazza o in disparte. Sulla TV scorre il tempo della discussione. Dal telefono, nella scheda AZIONI, puoi: dichiarare un personaggio (compare sul tuo gettone in TV, e puoi mentire), "
+  "Di giorno si parla a voce, in piazza o in disparte. Sulla TV scorre il tempo della discussione. Dal telefono, nella scheda AZIONI, puoi: dichiarare un personaggio (sulla TV compare il suo ritratto accanto al tuo nome, con il suo potere; e puoi mentire), "
   "usare le abilità pubbliche (Giustiziere, Pettegolo, Giocoliere: chiunque può bluffare di averle) e, se ce l'hai, l'abilità privata (Artista, Savant). Nella scheda PIAZZA vedi chi è vivo, chi è morto e il ritratto del personaggio che ciascuno ha dichiarato; nella scheda DIARIO trovi tutto quello che è successo in piazza (morti, accuse, chi ha votato SÌ, dichiarazioni)."),
  ("voto", "Accuse e votazioni",
   "Finita la discussione si aprono le accuse (il capotavola può aprirle prima, o chiudere il giorno). Ogni giocatore vivo può accusare una volta al giorno, e ognuno può essere accusato una volta al giorno: AZIONI, ACCUSA, scegli il nome. "
@@ -118,7 +118,7 @@ GLOSSARIO = [
  ("Grimorio", "Il libro del Narratore con tutti i personaggi e i segnalini: la Spia lo vede."),
  ("Ogni notte*", "Ogni notte tranne la prima."),
  ("Patibolo", "Chi ha preso più voti oggi: verrà giustiziato al tramonto."),
- ("Vicini", "I giocatori seduti accanto sul cerchio della TV (saltando i morti, quando l'abilità dice «vivi»)."),
+ ("Vicini", "I giocatori seduti accanto attorno al tavolo della TV, che si legge in senso orario: riga in alto da sinistra a destra, poi giù a destra, riga in basso da destra a sinistra e su a sinistra. Si saltano i morti quando l'abilità dice «vivi»."),
  ("Passi", "Distanza sul cerchio, contando i posti (per l'Orologiaio)."),
  ("Registrarsi", "Risultare a un'abilità diversi da ciò che si è (Spia, Recluso)."),
  ("Ossessionato", "Folle: devi convincere tutti di essere un certo personaggio."),

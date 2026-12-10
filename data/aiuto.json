@@ -8,7 +8,7 @@
   {
    "img": "taverna",
    "titolo": "La TV e i telefoni",
-   "testo": "La TV (o l'iPad collegato alla TV) è la piazza del villaggio: mostra solo ciò che è pubblico. Ognuno gioca con il proprio telefono, che è il suo segreto: personaggio, scelte notturne, informazioni e voti. Per entrare: inquadrate il QR code sulla TV (o aprite la pagina del telefono e scrivete il codice di 4 lettere) e scrivete il vostro nome. Il primo che entra è il capotavola: dal suo telefono, o dalla TV, sceglie il copione, quanti giocatori finti aggiungere (servono da 5 a 15 giocatori), quanto dura la discussione e se il Narratore parla."
+   "testo": "La TV (o l'iPad collegato alla TV) è la piazza del villaggio: mostra solo ciò che è pubblico. Ognuno gioca con il proprio telefono, che è il suo segreto: personaggio, scelte notturne, informazioni e voti. Per entrare: inquadrate il QR code sulla TV (o aprite la pagina del telefono e scrivete il codice di 4 lettere) e scrivete il vostro nome. Toccate il cerchio per farvi un selfie: sulla TV la vostra faccia comparirà sull'angolo del personaggio, così tutti sanno chi è chi. Il primo che entra è il capotavola: dal suo telefono, o dalla TV, sceglie il copione, quanti giocatori finti aggiungere (servono da 5 a 15 giocatori), quanto dura la discussione e se il Narratore parla."
   },
   {
    "img": "grimorio",
@@ -28,7 +28,7 @@
   {
    "img": "giorno",
    "titolo": "Il giorno: discussione",
-   "testo": "Di giorno si parla a voce, in piazza o in disparte. Sulla TV scorre il tempo della discussione. Dal telefono, nella scheda AZIONI, puoi: dichiarare un personaggio (compare sul tuo gettone in TV, e puoi mentire), usare le abilità pubbliche (Giustiziere, Pettegolo, Giocoliere: chiunque può bluffare di averle) e, se ce l'hai, l'abilità privata (Artista, Savant). Nella scheda PIAZZA vedi chi è vivo, chi è morto e il ritratto del personaggio che ciascuno ha dichiarato; nella scheda DIARIO trovi tutto quello che è successo in piazza (morti, accuse, chi ha votato SÌ, dichiarazioni)."
+   "testo": "Di giorno si parla a voce, in piazza o in disparte. Sulla TV scorre il tempo della discussione. Dal telefono, nella scheda AZIONI, puoi: dichiarare un personaggio (sulla TV compare il suo ritratto accanto al tuo nome, con il suo potere; e puoi mentire), usare le abilità pubbliche (Giustiziere, Pettegolo, Giocoliere: chiunque può bluffare di averle) e, se ce l'hai, l'abilità privata (Artista, Savant). Nella scheda PIAZZA vedi chi è vivo, chi è morto e il ritratto del personaggio che ciascuno ha dichiarato; nella scheda DIARIO trovi tutto quello che è successo in piazza (morti, accuse, chi ha votato SÌ, dichiarazioni)."
   },
   {
    "img": "voto",
@@ -248,7 +248,7 @@
   },
   {
    "t": "Vicini",
-   "x": "I giocatori seduti accanto sul cerchio della TV (saltando i morti, quando l'abilità dice «vivi»)."
+   "x": "I giocatori seduti accanto attorno al tavolo della TV, che si legge in senso orario: riga in alto da sinistra a destra, poi giù a destra, riga in basso da destra a sinistra e su a sinistra. Si saltano i morti quando l'abilità dice «vivi»."
   },
   {
    "t": "Passi",

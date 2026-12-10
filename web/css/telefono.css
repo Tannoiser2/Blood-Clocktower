@@ -94,7 +94,8 @@ input { font-family: 'FellSC', serif; font-size: 26px; width: 100%; padding: 10p
 .piazza .g img { width: 38px; height: 38px; flex: 0 0 38px; }
 .piazza .g .n { font-family: 'Sharp'; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; line-height: 1.05; }
 .piazza .g .n small { display: block; color: var(--tenue); font-family: 'Fell'; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.piazza .g.morto { opacity: .6; border-style: dashed; }
+.piazza .g.morto { opacity: .75; border-style: dashed; }
+.piazza .g.morto img { filter: grayscale(1) brightness(.75); }
 .piazza .g.me { border-color: var(--oro); box-shadow: 0 0 6px var(--oro); }
 .piazza .g.blocco { border-color: var(--sangue); box-shadow: 0 0 8px var(--sangue); }
 
@@ -168,3 +169,20 @@ img.ritr-grande { width: min(52vw, 30vh); aspect-ratio: 3 / 4; object-fit: cover
 .note .n.dich { display: flex; gap: 8px; align-items: flex-start; }
 .note .n.dich img { width: 54px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 5px; border: 1px solid var(--oro); flex: none; }
 .note .n.dich div { flex: 1; min-width: 0; font-size: 15px; }
+
+.selfie-riga { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; }
+.selfie-riga p { flex: 1; min-width: 120px; margin: 0; font-size: 15px; text-align: left; }
+.selfie { width: 84px; height: 84px; min-width: 84px; border-radius: 50%; border: 3px solid var(--oro); background: rgba(0, 0, 0, .45);
+  overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; line-height: 1.15; cursor: pointer; }
+.selfie img { width: 100%; height: 100%; object-fit: cover; }
+
+.voto .accusato { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; }
+.voto .accusato img { width: 38%; aspect-ratio: 3 / 4; object-fit: cover; border: 2px solid var(--oro); border-radius: 10px; box-shadow: 0 6px 16px #000; }
+.voto .accusato > div { flex: 1; min-width: 0; }
+.voto .accusato .chi { text-align: left; }
+.voto .accusato .ruolo { color: var(--oro); font-size: 17px; }
+.voto .accusato .pot { font-size: 15.5px; line-height: 1.22; color: #e6d3a8; margin: 4px 0 0; }
+.voto .bott button.si { background: #23803a; color: #f4fff2; }
+.voto .bott button[data-s="no"] { background: #8a1a14; color: #ffe9e4; }
+.voto .bott button.scelta { box-shadow: 0 0 22px #fff, inset 0 0 0 3px #fff; border-color: #fff; transform: scale(1.04); }
+.voto .bott:has(.scelta) button:not(.scelta) { opacity: .35; }
